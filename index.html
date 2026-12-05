@@ -480,7 +480,24 @@
       z-index: 100;
       display: none;
     }
-  </style>
+  
+    /* Final navbar and brand refinements */
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .topbar .brand { display:flex; align-items:center; gap:9px; flex:1 1 auto; min-width:0; }
+    .topbar .brand-title { display:none !important; }
+    .topbar .brand-logo { width:48px !important; height:48px !important; flex:0 0 48px !important; object-fit:contain; }
+    .topbar .brand-sub { display:block; font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
+    .topbar .lang-toggle { display:inline-flex !important; align-items:center; justify-content:center; min-width:58px; min-height:42px; flex:0 0 auto; }
+    .auth-box .brand { justify-content:center; gap:12px; }
+    .auth-box .brand-logo { width:64px; height:64px; flex:0 0 64px; }
+    .auth-box .lang-toggle { min-width:58px; min-height:42px; }
+    @media (max-width:390px) {
+      .topbar { padding:10px 10px; gap:7px; }
+      .topbar .brand-logo { width:44px !important; height:44px !important; flex-basis:44px !important; }
+      .topbar .brand-sub { font-size:10px; }
+      .topbar .icon-btn { padding:8px 9px; }
+    }
+</style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -488,7 +505,7 @@
   <!-- AUTH SCREEN -->
   <div id="authScreen" class="auth-box card">
     <div class="brand" style="justify-content:center; margin-bottom:14px;">
-      <img class="brand-logo" src="./assets/amar-hisab-logo.svg" alt="Amar Hisab লোগো" />
+      <img class="brand-logo" src="./assets/amar-hisab-icon.svg" alt="Amar Hisab লোগো" />
       <div>
         <h2 class="brand-title">Amar Hisab</h2>
         <p class="brand-sub">সেলারি, খরচ, সেভিংস ও দেনা-পাওনার হিসাব</p>
@@ -521,7 +538,7 @@
   <div id="appShell" class="app-shell" style="display:none;">
     <header class="topbar">
       <div class="brand">
-        <img class="brand-logo" src="./assets/amar-hisab-logo.svg" alt="Amar Hisab লোগো" />
+        <img class="brand-logo" src="./assets/amar-hisab-icon.svg" alt="Amar Hisab লোগো" />
         <div>
           <p class="brand-sub" id="userEmailSub">অ্যাকাউন্ট</p>
         </div>
@@ -1724,4 +1741,4 @@
     }
   </script>
 </body>
-            </html>
+</html>
