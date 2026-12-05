@@ -382,9 +382,10 @@
       font-weight: 600;
     }
 
-    .nav-item.active {
-      color: var(--primary);
-    }
+    .nav-item.active { color: var(--primary); }
+    .nav-add { color:#fff; font-size:11px; padding:0; transform:translateY(-13px); }
+    .nav-add span:first-child { width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--accent));font-size:32px;line-height:1;box-shadow:0 5px 16px rgba(15,118,110,.28);border:4px solid var(--bg); }
+    .nav-add span:last-child { color:var(--primary-dark);font-size:10px;margin-top:-3px; }
 
     .modal-backdrop {
       position: fixed;
@@ -596,21 +597,10 @@
           </div>
           <div class="mini-val text-accent" id="charityBalanceText">0.00</div>
         </div>
-      </div>
-
-      <div class="actions-grid">
-        <button type="button" class="action-btn" onclick="openModal('salaryModal')">
-          <span class="emoji">💰</span>
-          <span class="label">সেলারি / আয়</span>
-        </button>
-        <button type="button" class="action-btn" onclick="openModal('expenseModal')">
-          <span class="emoji">💸</span>
-          <span class="label">খরচ / ঋণ হিসাব</span>
-        </button>
-        <button type="button" class="action-btn" onclick="openModal('borrowModal')">
-          <span class="emoji">🤝</span>
-          <span class="label">ঋণ নেওয়া</span>
-        </button>
+        <div class="mini-card">
+          <div class="mini-label"><span>মোট খরচ</span></div>
+          <div class="mini-val text-danger" id="totalExpensesText">0.00</div>
+        </div>
       </div>
 
       <div class="card">
@@ -625,26 +615,54 @@
     <!-- 2. HISTORY VIEW -->
     <section id="view-history" class="view">
       <div class="card">
-        <h3 style="margin:0 0 10px; font-size:16px;">মাসিক লেনদেন হিস্টোরি</h3>
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label>মাস নির্বাচন</label>
-            <input type="month" id="historyMonthFilter" onchange="renderHistory()" />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label>ধরন ফিল্টার</label>
-            <select id="historyTypeFilter" onchange="renderHistory()">
-              <option value="all">সব লেনদেন</option>
-              <option value="expense">খরচ ও ঋণ প্রদান</option>
-              <option value="repayment">ঋণ পরিশোধ</option>
-              <option value="salary">সেলারি ও অ্যালোকেশন</option>
-              <option value="borrow">ঋণ গ্রহণ</option>
-              <option value="fund_spend">সেভিংস/দান থেকে খরচ</option>
-            </select>
-          </div>
+        <h3 style="margin:0 0 10px; font-size:16px;">লেনদেন হিস্টোরি</h3>
+        <div class="form-group">
+          <label>সময় অনুযায়ী দেখুন</label>
+          <select id="historyRangeMode" onchange="updateHistoryRangeUI(); renderHistory();">
+            <option value="month">মাসিক</option>
+            <option value="year">বার্ষিক</option>
+            <option value="custom">নিজের তারিখ নির্বাচন</option>
+            <option value="all">সব হিসাব</option>
+          </select>
+        </div>
+        <div id="historyMonthControls" class="form-group">
+          <label>মাস নির্বাচন</label>
+          <input type="month" id="historyMonthFilter" onchange="renderHistory()" />
+        </div>
+        <div id="historyYearControls" class="form-group" style="display:none">
+          <label>বছর নির্বাচন</label>
+          <select id="historyYearFilter" onchange="renderHistory()">
+            <option value="2025">২০২৫</option>
+            <option value="2026" selected>২০২৬</option>
+            <option value="2027">২০২৭</option>
+          </select>
+        </div>
+        <div id="historyCustomControls" class="grid-2" style="display:none; margin-bottom:0;">
+          <div class="form-group"><label>শুরুর তারিখ</label><input type="date" id="historyStartDate" onchange="renderHistory()" /></div>
+          <div class="form-group"><label>শেষ তারিখ</label><input type="date" id="historyEndDate" onchange="renderHistory()" /></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>ধরন ফিল্টার</label>
+          <select id="historyTypeFilter" onchange="renderHistory()">
+            <option value="all">সব লেনদেন</option>
+            <option value="expense">খরচ ও ঋণ প্রদান</option>
+            <option value="repayment">ঋণ পরিশোধ</option>
+            <option value="salary">সেলারি ও অ্যালোকেশন</option>
+            <option value="borrow">ঋণ গ্রহণ</option>
+            <option value="fund_spend">সেভিংস/দান থেকে খরচ</option>
+          </select>
         </div>
       </div>
 
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">নির্বাচিত সময়ের সারাংশ</h3>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div><p class="item-sub">মোট আয়</p><strong class="text-success" id="historyIncomeTotal">0.00</strong></div>
+          <div><p class="item-sub">মোট খরচ</p><strong class="text-danger" id="historyExpenseTotal">0.00</strong></div>
+          <div><p class="item-sub">ঋণ গ্রহণ</p><strong id="historyBorrowTotal">0.00</strong></div>
+          <div><p class="item-sub">লেনদেন সংখ্যা</p><strong id="historyCountTotal">0</strong></div>
+        </div>
+      </div>
       <div class="card">
         <div id="fullHistoryList"></div>
       </div>
@@ -745,24 +763,23 @@
     </section>
 
     <!-- BOTTOM NAV -->
-    <nav class="bottom-nav">
-      <button type="button" class="nav-item active" data-nav="home" onclick="switchNav('home')">
-        <span>🏠</span>
-        <span>হোম</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="history" onclick="switchNav('history')">
-        <span>📜</span>
-        <span>হিস্টোরি</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="people" onclick="switchNav('people')">
-        <span>👥</span>
-        <span>ঋণ ও মানুষ</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="settings" onclick="switchNav('settings')">
-        <span>⚙️</span>
-        <span>সেটিংস</span>
-      </button>
+    <nav class="bottom-nav" style="grid-template-columns:repeat(5,1fr); align-items:center;">
+      <button type="button" class="nav-item active" data-nav="home" onclick="switchNav('home')"><span>🏠</span><span>হোম</span></button>
+      <button type="button" class="nav-item" data-nav="history" onclick="switchNav('history')"><span>📜</span><span>হিস্টোরি</span></button>
+      <button type="button" class="nav-item nav-add" aria-label="নতুন হিসাব যোগ করুন" onclick="openModal('quickActionsModal')"><span>＋</span><span>যোগ করুন</span></button>
+      <button type="button" class="nav-item" data-nav="people" onclick="switchNav('people')"><span>👥</span><span>ঋণ ও মানুষ</span></button>
+      <button type="button" class="nav-item" data-nav="settings" onclick="switchNav('settings')"><span>⚙️</span><span>সেটিংস</span></button>
     </nav>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div id="quickActionsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head"><h3>কোন হিসাবটি যোগ করবেন?</h3><button type="button" class="icon-btn" onclick="closeModal('quickActionsModal')">✕</button></div>
+      <button type="button" class="btn btn-primary" style="margin-bottom:10px" onclick="closeModal('quickActionsModal');openModal('salaryModal')">💰 সেলারি / আয়</button>
+      <button type="button" class="btn btn-primary" style="margin-bottom:10px" onclick="closeModal('quickActionsModal');openModal('expenseModal')">💸 খরচ / ঋণ হিসাব</button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('quickActionsModal');openModal('borrowModal')">🤝 ঋণ নেওয়া</button>
+    </div>
   </div>
 
   <!-- MODAL 1: SALARY / INCOME -->
@@ -1476,6 +1493,8 @@
 
       document.getElementById("totalOwedByMeText").textContent = fmt(owedByMe);
       document.getElementById("totalOwedToMeText").textContent = fmt(owedToMe);
+      const allExpenses = transactions.filter(t => ["expense","repayment","fund_spend"].includes(t.type)).reduce((sum,t) => sum + Number(t.amount || 0), 0);
+      document.getElementById("totalExpensesText").textContent = fmt(allExpenses);
 
       renderRecentTx();
       renderHistory();
@@ -1514,21 +1533,45 @@
       box.innerHTML = transactions.slice(0, 5).map((t) => renderTxRow(t, false)).join("");
     }
 
+    window.updateHistoryRangeUI = () => {
+      const mode = document.getElementById("historyRangeMode").value;
+      document.getElementById("historyMonthControls").style.display = mode === "month" ? "block" : "none";
+      document.getElementById("historyYearControls").style.display = mode === "year" ? "block" : "none";
+      document.getElementById("historyCustomControls").style.display = mode === "custom" ? "grid" : "none";
+    };
+
     window.renderHistory = () => {
+      const mode = document.getElementById("historyRangeMode").value;
       const monthVal = document.getElementById("historyMonthFilter").value;
+      const yearVal = document.getElementById("historyYearFilter").value;
+      const startVal = document.getElementById("historyStartDate").value;
+      const endVal = document.getElementById("historyEndDate").value;
       const typeVal = document.getElementById("historyTypeFilter").value;
       const filtered = transactions.filter((t) => {
-        const matchMonth = !monthVal || (t.date && t.date.startsWith(monthVal));
+        const d = t.date || "";
+        let matchDate = true;
+        if (mode === "month") matchDate = !!monthVal && d.startsWith(monthVal);
+        else if (mode === "year") matchDate = !!yearVal && d.startsWith(yearVal);
+        else if (mode === "custom") matchDate = (!startVal || d >= startVal) && (!endVal || d <= endVal);
         const matchType = typeVal === "all" || t.type === typeVal;
-        return matchMonth && matchType;
+        return matchDate && matchType;
       });
+
+      const total = (arr, types) => arr.filter(t => types.includes(t.type)).reduce((sum,t) => sum + Number(t.amount || 0), 0);
+      const income = total(filtered, ["salary"]);
+      const expenses = total(filtered, ["expense","repayment","fund_spend"]);
+      const borrowed = total(filtered, ["borrow"]);
+      document.getElementById("historyIncomeTotal").textContent = fmt(income);
+      document.getElementById("historyExpenseTotal").textContent = fmt(expenses);
+      document.getElementById("historyBorrowTotal").textContent = fmt(borrowed);
+      document.getElementById("historyCountTotal").textContent = filtered.length.toLocaleString("bn-BD");
 
       const box = document.getElementById("fullHistoryList");
       if (!filtered.length) {
-        box.innerHTML = `<div class="empty-state">এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।</div>`;
-        return;
+        box.innerHTML = `<div class="empty-state">এই সময়সীমায় কোনো লেনদেন পাওয়া যায়নি।</div>`;
+      } else {
+        box.innerHTML = filtered.map((t) => renderTxRow(t, true)).join("");
       }
-      box.innerHTML = filtered.map((t) => renderTxRow(t, true)).join("");
     };
 
     function renderPeople() {
@@ -1572,7 +1615,7 @@
       "প্রথম সেটআপ সম্পূর্ণ করুন":"Complete setup", "বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)":"Current main balance (for expenses and debts)",
       "মাসিক সেলারি":"Monthly salary", "সেট করা হয়নি":"Not set", "আপনি দেনা (ঋণ নিয়েছেন)":"You owe (borrowed)",
       "আপনি পাবেন (ঋণ দিয়েছেন)":"You are owed (lent)", "মোট সেভিংস ফান্ড":"Total savings fund", "ব্যবহার":"Use",
-      "মোট দান ফান্ড":"Total charity fund", "দান করুন":"Donate", "সেলারি / আয়":"Salary / Income",
+      "মোট দান ফান্ড":"Total charity fund", "দান করুন":"Donate", "সেলারি / আয়":"Salary / Income", "মোট খরচ":"Total expenses", "লেনদেন হিস্টোরি":"Transaction history", "সময় অনুযায়ী দেখুন":"View by period", "মাসিক":"Monthly", "বার্ষিক":"Yearly", "নিজের তারিখ নির্বাচন":"Custom date range", "সব হিসাব":"All records", "শুরুর তারিখ":"Start date", "শেষ তারিখ":"End date", "নির্বাচিত সময়ের সারাংশ":"Selected period summary", "মোট আয়":"Total income", "ঋণ গ্রহণ":"Borrowed", "লেনদেন সংখ্যা":"Transactions", "কোন হিসাবটি যোগ করবেন?":"What would you like to add?", "যোগ করুন":"Add",
       "খরচ / ঋণ হিসাব":"Expenses / Debt", "ঋণ নেওয়া":"Borrow money", "সাম্প্রতিক লেনদেন":"Recent transactions",
       "সব দেখুন":"View all", "মাসিক লেনদেন হিস্টোরি":"Monthly transaction history", "মাস নির্বাচন":"Select month",
       "ধরন ফিল্টার":"Filter by type", "সব লেনদেন":"All transactions", "খরচ ও ঋণ প্রদান":"Expenses and lending",
@@ -1761,4 +1804,4 @@
     }
   </script>
 </body>
-        </html>
+  </html>
