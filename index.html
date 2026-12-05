@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Amar Hisab — স্মার্ট সেলারি, খরচ ও ঋণ ট্র্যাকার</title>
+  <title>Amar Hisab — Smart Wallet & Debt Tracker</title>
+  
+  <!-- FAVICON AND LOGO -->
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,16 +75,12 @@
       gap: 10px;
     }
 
-    .brand-logo {
+    .brand-logo-img {
       width: 38px;
       height: 38px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #fff;
-      font-weight: 700;
-      font-size: 18px;
-      display: grid;
-      place-items: center;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
     .brand-title {
@@ -89,9 +90,15 @@
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       margin: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .icon-btn {
@@ -132,6 +139,7 @@
       background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       color: #ffffff;
       border: none;
+      position: relative;
     }
 
     .hero-label {
@@ -140,12 +148,39 @@
       margin-bottom: 4px;
     }
 
+    .hero-balance-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
     .hero-balance {
       font-size: 32px;
       font-weight: 700;
       letter-spacing: -0.5px;
-      margin: 0 0 12px;
+      margin: 0;
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    }
+
+    .add-salary-quick-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-salary-quick-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
     }
 
     .hero-meta {
@@ -239,6 +274,29 @@
 
     .form-group {
       margin-bottom: 12px;
+    }
+
+    .inline-add-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-add-group select {
+      flex: 1;
+    }
+
+    .inline-add-btn {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: bold;
+      width: 44px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     label {
@@ -472,28 +530,28 @@
   <!-- AUTH SCREEN -->
   <div id="authScreen" class="auth-box card">
     <div class="brand" style="justify-content:center; margin-bottom:14px;">
-      <div class="brand-logo">হ</div>
+      <img src="logo.png" alt="Amar Hisab" class="brand-logo-img" onerror="this.src='https://placehold.co/40x40?text=AH'" />
       <div>
         <h2 class="brand-title">Amar Hisab</h2>
-        <p class="brand-sub">সেলারি, খরচ, সেভিংস ও দেনা-পাওনার হিসাব</p>
+        <p class="brand-sub" data-lang="authSub">অনলাইন সেলারি, খরচ ও দেনা-পাওনা ট্র্যাকার</p>
       </div>
     </div>
 
     <div class="tabs-row">
-      <button type="button" id="tabLogin" class="tab-pill active" onclick="switchAuthTab('login')">লগইন</button>
-      <button type="button" id="tabSignup" class="tab-pill" onclick="switchAuthTab('signup')">নতুন অ্যাকাউন্ট</button>
+      <button type="button" id="tabLogin" class="tab-pill active" onclick="switchAuthTab('login')" data-lang="loginTab">লগইন</button>
+      <button type="button" id="tabSignup" class="tab-pill" onclick="switchAuthTab('signup')" data-lang="signupTab">নতুন অ্যাকাউন্ট</button>
     </div>
 
     <form id="authForm">
       <div class="form-group">
-        <label>ইমেইল ঠিকানা</label>
+        <label data-lang="emailLabel">ইমেইল ঠিকানা</label>
         <input type="email" id="authEmail" required placeholder="you@example.com" />
       </div>
       <div class="form-group">
-        <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <label data-lang="passwordLabel">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
         <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
       </div>
-      <button type="submit" id="authSubmitBtn" class="btn btn-primary">লগইন করুন</button>
+      <button type="submit" id="authSubmitBtn" class="btn btn-primary" data-lang="loginBtn">লগইন করুন</button>
     </form>
   </div>
 
@@ -501,39 +559,45 @@
   <div id="appShell" class="app-shell" style="display:none;">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">হ</div>
+        <img src="logo.png" alt="Amar Hisab" class="brand-logo-img" onerror="this.src='https://placehold.co/40x40?text=AH'" />
         <div>
           <p class="brand-title">Amar Hisab</p>
-          <p class="brand-sub" id="userEmailSub">অ্যাকাউন্ট</p>
+          <p class="brand-sub" id="userEmailSub">yhkabir420@gmail.com</p>
         </div>
       </div>
-      <button type="button" class="icon-btn" onclick="logoutUser()">লগআউট</button>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" onclick="toggleLanguage()" id="langToggleBtn">EN</button>
+        <button type="button" class="icon-btn" onclick="logoutUser()" data-lang="logoutBtn">লগআউট</button>
+      </div>
     </header>
 
     <!-- 1. HOME / DASHBOARD -->
     <section id="view-home" class="view active">
       <div id="onboardingBanner" class="card" style="border-color: var(--primary); background: #f0fdfa; display:none;">
-        <h3 style="margin:0 0 6px; font-size:16px;">স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন</h3>
-        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">
+        <h3 style="margin:0 0 6px; font-size:16px;" data-lang="welcomeTitle">স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন</h3>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);" data-lang="welcomeSub">
           কোনো পূর্বনির্ধারিত টাকা বা ডেটা নেই। আপনার দেশ/কারেন্সি, মাসিক সেলারি ও সেভিংস/দান নিয়ম ঠিক করে শুরু করুন।
         </p>
-        <button type="button" class="btn btn-primary" onclick="openSettingsTab()">প্রথম সেটআপ সম্পূর্ণ করুন</button>
+        <button type="button" class="btn btn-primary" onclick="openSettingsTab()" data-lang="setupBtn">প্রথম সেটআপ সম্পূর্ণ করুন</button>
       </div>
 
       <div class="card hero-card">
-        <div class="hero-label">বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)</div>
-        <h1 class="hero-balance" id="mainBalanceText">0.00</h1>
+        <div class="hero-label" data-lang="mainBalLabel">বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)</div>
+        <div class="hero-balance-wrapper">
+          <h1 class="hero-balance" id="mainBalanceText">0.00</h1>
+          <button class="add-salary-quick-btn" onclick="openModal('salaryModal')" title="সেলারী যোগ করুন">+</button>
+        </div>
         <div class="hero-meta">
           <div>
-            <span>মাসিক সেলারি</span>
+            <span data-lang="salaryMeta">মাসিক সেলারি</span>
             <strong id="salaryInfoText">সেট করা হয়নি</strong>
           </div>
           <div>
-            <span>আপনি দেনা (ঋণ নিয়েছেন)</span>
+            <span data-lang="owedByMeMeta">আপনি দেনা (ঋণ নিয়েছেন)</span>
             <strong id="totalOwedByMeText">0.00</strong>
           </div>
           <div>
-            <span>আপনি পাবেন (ঋণ দিয়েছেন)</span>
+            <span data-lang="owedToMeMeta">আপনি পাবেন (ঋণ দিয়েছেন)</span>
             <strong id="totalOwedToMeText">0.00</strong>
           </div>
         </div>
@@ -542,15 +606,15 @@
       <div class="grid-2">
         <div class="mini-card">
           <div class="mini-label">
-            <span>মোট সেভিংস ফান্ড</span>
-            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('savings')">ব্যবহার</button>
+            <span data-lang="savingsLabel">মোট সেভিংস ফান্ড</span>
+            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('savings')" data-lang="useBtn">ব্যবহার</button>
           </div>
           <div class="mini-val text-success" id="savingsBalanceText">0.00</div>
         </div>
         <div class="mini-card">
           <div class="mini-label">
-            <span>মোট দান ফান্ড</span>
-            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('charity')">দান করুন</button>
+            <span data-lang="charityLabel">মোট দান ফান্ড</span>
+            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('charity')" data-lang="charityBtn">দান করুন</button>
           </div>
           <div class="mini-val text-accent" id="charityBalanceText">0.00</div>
         </div>
@@ -559,22 +623,22 @@
       <div class="actions-grid">
         <button type="button" class="action-btn" onclick="openModal('salaryModal')">
           <span class="emoji">💰</span>
-          <span class="label">সেলারি / আয়</span>
+          <span class="label" data-lang="addSalaryAction">সেলারী / আয়</span>
         </button>
         <button type="button" class="action-btn" onclick="openModal('expenseModal')">
           <span class="emoji">💸</span>
-          <span class="label">খরচ / ঋণ হিসাব</span>
+          <span class="label" data-lang="addExpenseAction">খরচ/ঋণ পরিশোধ</span>
         </button>
         <button type="button" class="action-btn" onclick="openModal('borrowModal')">
           <span class="emoji">🤝</span>
-          <span class="label">ঋণ নেওয়া</span>
+          <span class="label" data-lang="addBorrowAction">ঋণ নেওয়া</span>
         </button>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:15.5px;">সাম্প্রতিক লেনদেন</h3>
-          <button type="button" class="icon-btn" onclick="switchNav('history')">সব দেখুন</button>
+          <h3 style="margin:0; font-size:15.5px;" data-lang="recentTx">সাম্প্রতিক লেনদেন</h3>
+          <button type="button" class="icon-btn" onclick="switchNav('history')" data-lang="viewAll">সব দেখুন</button>
         </div>
         <div id="recentTxList"></div>
       </div>
@@ -583,21 +647,21 @@
     <!-- 2. HISTORY VIEW -->
     <section id="view-history" class="view">
       <div class="card">
-        <h3 style="margin:0 0 10px; font-size:16px;">মাসিক লেনদেন হিস্টোরি</h3>
+        <h3 style="margin:0 0 10px; font-size:16px;" data-lang="historyTitle">মাসিক লেনদেন হিস্টোরি</h3>
         <div class="grid-2" style="margin-bottom:0;">
           <div class="form-group" style="margin-bottom:0;">
-            <label>মাস নির্বাচন</label>
+            <label data-lang="monthFilter">মাস নির্বাচন</label>
             <input type="month" id="historyMonthFilter" onchange="renderHistory()" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label>ধরন ফিল্টার</label>
+            <label data-lang="typeFilter">ধরন ফিল্টার</label>
             <select id="historyTypeFilter" onchange="renderHistory()">
-              <option value="all">সব লেনদেন</option>
-              <option value="expense">খরচ ও ঋণ প্রদান</option>
-              <option value="repayment">ঋণ পরিশোধ</option>
-              <option value="salary">সেলারি ও অ্যালোকেশন</option>
-              <option value="borrow">ঋণ গ্রহণ</option>
-              <option value="fund_spend">সেভিংস/দান থেকে খরচ</option>
+              <option value="all" data-lang="allTypes">সব লেনদেন</option>
+              <option value="expense" data-lang="typeExpense">খরচ ও ঋণ প্রদান</option>
+              <option value="repayment" data-lang="typeRepayment">ঋণ পরিশোধ</option>
+              <option value="salary" data-lang="typeSalary">সেলারি ও অ্যালোকেশন</option>
+              <option value="borrow" data-lang="typeBorrow">ঋণ গ্রহণ</option>
+              <option value="fund_spend" data-lang="typeFund">সেভিংস/দান থেকে খরচ</option>
             </select>
           </div>
         </div>
@@ -613,10 +677,10 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0; font-size:16px;">দেনা-পাওনা ও ব্যক্তি তালিকা</h3>
-            <p class="item-sub">নেট ব্যালেন্স অটো আপডেট হয়</p>
+            <h3 style="margin:0; font-size:16px;" data-lang="peopleTitle">দেনা-পাওনা ও ব্যক্তি তালিকা</h3>
+            <p class="item-sub" data-lang="peopleSub">নেট ব্যালেন্স অটো আপডেট হয়</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openModal('personModal')">+ ব্যক্তি যোগ</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openModal('personModal')" data-lang="addPerson">+ ব্যক্তি যোগ</button>
         </div>
         <div id="peopleList"></div>
       </div>
@@ -625,10 +689,10 @@
     <!-- 4. SETTINGS & ALLOCATION RULES VIEW -->
     <section id="view-settings" class="view">
       <div class="card">
-        <h3 style="margin:0 0 12px; font-size:16px;">কারেন্সি ও সেলারি সেটিংস</h3>
+        <h3 style="margin:0 0 12px; font-size:16px;" data-lang="settingsTitle">কারেন্সি ও সেলারি সেটিংস</h3>
         <form id="settingsForm">
           <div class="form-group">
-            <label>দেশ ও কারেন্সি</label>
+            <label data-lang="countryCurrency">দেশ ও কারেন্সি</label>
             <select id="currencySelect">
               <option value="SAR|﷼">সৌদি আরব — রিয়াল (SAR ﷼)</option>
               <option value="BDT|৳">বাংলাদেশ — টাকা (BDT ৳)</option>
@@ -636,7 +700,7 @@
               <option value="QAR|ر.ق">কাতার — রিয়াল (QAR ر.ق)</option>
               <option value="KWD|د.ك">কুয়েত — দিনার (KWD د.ك)</option>
               <option value="OMR|ر.ع.">ওমান — রিয়াল (OMR ر.ع.)</option>
-              <option value="BHD|.د.ب">বাহরাইন — দিনার (BHD .د.ب)</option>
+              <option value="BHD|.د.ব">বাহরাইন — দিনার (BHD .د.ব)</option>
               <option value="INR|₹">ভারত — রুপি (INR ₹)</option>
               <option value="MYR|RM">মালয়েশিয়া — রিঙ্গিত (MYR RM)</option>
               <option value="USD|$">যুক্তরাষ্ট্র / গ্লোবাল (USD $)</option>
@@ -647,24 +711,24 @@
 
           <div class="grid-2" style="margin-bottom:0;">
             <div class="form-group">
-              <label>আপনার সেলারি (ইচ্ছামতো)</label>
+              <label data-lang="defaultSalary">আপনার সেলারি (ইচ্ছামতো)</label>
               <input type="number" step="any" min="0" id="defaultSalaryInput" placeholder="যেমন: 1500 বা 50000" />
             </div>
             <div class="form-group">
-              <label>মাসের কোন তারিখে পান?</label>
-              <input type="number" min="1" max="31" id="salaryDayInput" placeholder="যেমন: 1 বা 25" />
+              <label data-lang="salaryDay">মাসের কোন তারিখে পান? (অটো-ফিক্স)</label>
+              <input type="number" min="1" max="31" id="salaryDayInput" placeholder="যেমন: 5 বা 25" />
             </div>
           </div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-          <h4 style="margin:0 0 8px; font-size:15px;">সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)</h4>
-          <p class="item-sub" style="margin-bottom:12px;">
+          <h4 style="margin:0 0 8px; font-size:15px;" data-lang="splitRulesTitle">সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)</h4>
+          <p class="item-sub" style="margin-bottom:12px;" data-lang="splitRulesSub">
             সেলারি এড করার সাথে সাথে এই নিয়ম অনুযায়ী টাকা আলাদা হয়ে সেভিংস ও দানে জমা হবে।
           </p>
 
           <div class="grid-2" style="margin-bottom:0;">
             <div class="form-group">
-              <label>সেভিংস ধরন</label>
+              <label data-lang="savingsMode">সেভিংস ধরন</label>
               <select id="savingsMode">
                 <option value="none">কোনো অটো সেভিংস নেই</option>
                 <option value="percent">শতাংশ (%) প্রতি সেলারিতে</option>
@@ -672,19 +736,19 @@
               </select>
             </div>
             <div class="form-group">
-              <label>সেভিংস মান (% বা অ্যামাউন্ট)</label>
+              <label data-lang="savingsValue">সেভিংস মান (% বা অ্যামাউন্ট)</label>
               <input type="number" step="any" min="0" id="savingsValue" placeholder="যেমন: 20 বা 200" />
             </div>
           </div>
 
           <div class="form-group">
-            <label>সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)</label>
+            <label data-lang="savingsGoal">সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)</label>
             <input type="text" id="savingsGoalName" placeholder="যেমন: জরুরি সঞ্চয় / ভবিষ্যৎ ফান্ড" />
           </div>
 
           <div class="grid-2" style="margin-bottom:0;">
             <div class="form-group">
-              <label>দান/সদকা ধরন</label>
+              <label data-lang="charityMode">দান/সদকা ধরন</label>
               <select id="charityMode">
                 <option value="none">কোনো অটো দান নেই</option>
                 <option value="fixed">নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে</option>
@@ -692,12 +756,12 @@
               </select>
             </div>
             <div class="form-group">
-              <label>দান মান (অ্যামাউন্ট বা %)</label>
+              <label data-lang="charityValue">দান মান (অ্যামাউন্ট বা %)</label>
               <input type="number" step="any" min="0" id="charityValue" placeholder="যেমন: 100 বা 2.5" />
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">সেটিংস সংরক্ষণ করুন</button>
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;" data-lang="saveSettings">সেটিংস সংরক্ষণ করুন</button>
         </form>
       </div>
     </section>
@@ -706,19 +770,19 @@
     <nav class="bottom-nav">
       <button type="button" class="nav-item active" data-nav="home" onclick="switchNav('home')">
         <span>🏠</span>
-        <span>হোম</span>
+        <span data-lang="navHome">হোম</span>
       </button>
       <button type="button" class="nav-item" data-nav="history" onclick="switchNav('history')">
         <span>📜</span>
-        <span>হিস্টোরি</span>
+        <span data-lang="navHistory">হিস্টোরি</span>
       </button>
       <button type="button" class="nav-item" data-nav="people" onclick="switchNav('people')">
         <span>👥</span>
-        <span>ঋণ ও মানুষ</span>
+        <span data-lang="navPeople">ঋণ ও মানুষ</span>
       </button>
       <button type="button" class="nav-item" data-nav="settings" onclick="switchNav('settings')">
         <span>⚙️</span>
-        <span>সেটিংস</span>
+        <span data-lang="navSettings">সেটিংস</span>
       </button>
     </nav>
   </div>
@@ -727,24 +791,24 @@
   <div id="salaryModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>সেলারি বা আয় যোগ করুন</h3>
+        <h3 data-lang="addSalaryTitle">সেলারি বা আয় যোগ করুন</h3>
         <button type="button" class="icon-btn" onclick="closeModal('salaryModal')">✕</button>
       </div>
       <form id="salaryForm">
         <div class="form-group">
-          <label>টাকার পরিমাণ</label>
+          <label data-lang="salaryAmount">টাকার পরিমাণ</label>
           <input type="number" step="any" min="0.01" id="salaryAmountInput" required oninput="updateSalaryPreview()" />
         </div>
         <div class="form-group">
-          <label>তারিখ</label>
+          <label data-lang="salaryDate">তারিখ</label>
           <input type="date" id="salaryDateInput" required />
         </div>
         <div class="form-group">
-          <label>নোট / বিবরণ</label>
+          <label data-lang="salaryNote">নোট / বিবরণ</label>
           <input type="text" id="salaryNoteInput" placeholder="যেমন: মাসিক সেলারি" />
         </div>
         <div id="salarySplitPreview" class="preview-box"></div>
-        <button type="submit" class="btn btn-primary">সেলারি যোগ ও অটো-স্প্লিট করুন</button>
+        <button type="submit" class="btn btn-primary" data-lang="addSalaryConfirmBtn">সেলারি যোগ ও অটো-স্প্লিট করুন</button>
       </form>
     </div>
   </div>
@@ -753,47 +817,50 @@
   <div id="expenseModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>খরচ / ঋণ পরিশোধ / ঋণ প্রদান</h3>
+        <h3 data-lang="addExpenseTitle">খরচ / ঋণ পরিশোধ / ঋণ প্রদান</h3>
         <button type="button" class="icon-btn" onclick="closeModal('expenseModal')">✕</button>
       </div>
       <form id="expenseForm">
         <div class="form-group">
-          <label>লেনদেনের ধরন</label>
+          <label data-lang="txActionType">লেনদেনের ধরন</label>
           <select id="txActionType" onchange="onTxActionTypeChange()">
-            <option value="expense">সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)</option>
-            <option value="repay">কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)</option>
-            <option value="lend">কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)</option>
+            <option value="expense" data-lang="typeExpenseOpt">সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)</option>
+            <option value="repay" data-lang="typeRepayOpt">কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)</option>
+            <option value="lend" data-lang="typeLendOpt">কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)</option>
           </select>
         </div>
 
         <div class="form-group" id="txCategoryGroup">
-          <label>খাত / ক্যাটাগরি</label>
+          <label data-lang="txCategory">খাত / ক্যাটাগরি</label>
           <input type="text" id="txCategoryInput" placeholder="যেমন: বাড়ির খরচ, রুম ভাড়া, যাতায়াত" />
         </div>
 
         <div class="form-group" id="txPersonGroup" style="display:none;">
-          <label id="txPersonLabel">ব্যক্তি নির্বাচন করুন</label>
-          <select id="txPersonSelect" onchange="updateLendPreview()"></select>
+          <label id="txPersonLabel" data-lang="txPersonSelect">ব্যক্তি নির্বাচন করুন</label>
+          <div class="inline-add-group">
+            <select id="txPersonSelect" onchange="updateLendPreview()"></select>
+            <button type="button" class="inline-add-btn" onclick="openInlinePersonInput('txPersonSelect')">+</button>
+          </div>
         </div>
 
         <div class="form-group">
-          <label>টাকার পরিমাণ</label>
+          <label data-lang="txAmount">টাকার পরিমাণ</label>
           <input type="number" step="any" min="0.01" id="txAmountInput" required oninput="updateLendPreview()" />
         </div>
 
         <div class="form-group">
-          <label>তারিখ</label>
+          <label data-lang="txDate">তারিখ</label>
           <input type="date" id="txDateInput" required />
         </div>
 
         <div class="form-group">
-          <label>নোট / কেন খরচ বা দেওয়া হলো</label>
+          <label data-lang="txNote">নোট / কেন খরচ বা দেওয়া হলো</label>
           <input type="text" id="txNoteInput" placeholder="বিস্তারিত লিখুন" />
         </div>
 
         <div id="lendNetPreview" class="preview-box" style="display:none;"></div>
 
-        <button type="submit" class="btn btn-primary">হিসাব আপডেট করুন</button>
+        <button type="submit" class="btn btn-primary" data-lang="addExpenseConfirmBtn">হিসাব আপডেট করুন</button>
       </form>
     </div>
   </div>
@@ -802,27 +869,30 @@
   <div id="borrowModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>কারো কাছ থেকে ঋণ নেওয়া</h3>
+        <h3 data-lang="addBorrowTitle">কারো কাছ থেকে ঋণ নেওয়া</h3>
         <button type="button" class="icon-btn" onclick="closeModal('borrowModal')">✕</button>
       </div>
       <form id="borrowForm">
         <div class="form-group">
-          <label>যার কাছ থেকে ঋণ নিচ্ছেন</label>
-          <select id="borrowPersonSelect" required></select>
+          <label data-lang="borrowPersonSelect">যার কাছ থেকে ঋণ নিচ্ছেন</label>
+          <div class="inline-add-group">
+            <select id="borrowPersonSelect" required></select>
+            <button type="button" class="inline-add-btn" onclick="openInlinePersonInput('borrowPersonSelect')">+</button>
+          </div>
         </div>
         <div class="form-group">
-          <label>টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)</label>
+          <label data-lang="borrowAmount">টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)</label>
           <input type="number" step="any" min="0.01" id="borrowAmountInput" required />
         </div>
         <div class="form-group">
-          <label>তারিখ</label>
+          <label data-lang="borrowDate">তারিখ</label>
           <input type="date" id="borrowDateInput" required />
         </div>
         <div class="form-group">
-          <label>নোট</label>
+          <label data-lang="borrowNote">নোট</label>
           <input type="text" id="borrowNoteInput" placeholder="যেমন: জরুরি প্রয়োজনে ঋণ" />
         </div>
-        <button type="submit" class="btn btn-primary">ঋণ গ্রহণ ও ব্যালেন্সে যোগ করুন</button>
+        <button type="submit" class="btn btn-primary" data-lang="addBorrowConfirmBtn">ঋণ গ্রহণ ও ব্যালেন্সে যোগ করুন</button>
       </form>
     </div>
   </div>
@@ -831,27 +901,27 @@
   <div id="personModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা</h3>
+        <h3 data-lang="addPersonTitle">নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা</h3>
         <button type="button" class="icon-btn" onclick="closeModal('personModal')">✕</button>
       </div>
       <form id="personForm">
         <div class="form-group">
-          <label>ব্যক্তির নাম</label>
+          <label data-lang="personName">ব্যক্তির নাম</label>
           <input type="text" id="personNameInput" required placeholder="যেমন: করিম ভাই / রহিম" />
         </div>
         <div class="form-group">
-          <label>পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)</label>
+          <label data-lang="personRelation">পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)</label>
           <select id="initialDebtRelation">
-            <option value="none">এখন কোনো বাকি নেই (0)</option>
-            <option value="owe_them">আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)</option>
-            <option value="they_owe">সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)</option>
+            <option value="none" data-lang="noRelation">এখন কোনো বাকি নেই (0)</option>
+            <option value="owe_them" data-lang="oweThem">আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)</option>
+            <option value="they_owe" data-lang="theyOwe">সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)</option>
           </select>
         </div>
         <div class="form-group">
-          <label>পূর্বের টাকার পরিমাণ</label>
+          <label data-lang="personAmount">পূর্বের টাকার পরিমাণ</label>
           <input type="number" step="any" min="0" id="initialDebtAmount" value="0" />
         </div>
-        <button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button>
+        <button type="submit" class="btn btn-primary" data-lang="savePersonBtn">সংরক্ষণ করুন</button>
       </form>
     </div>
   </div>
@@ -866,21 +936,21 @@
       <form id="fundUseForm">
         <input type="hidden" id="fundTypeHidden" />
         <div class="form-group">
-          <label>কীভাবে ব্যবহার করতে চান?</label>
+          <label data-lang="fundAction">কীভাবে ব্যবহার করতে চান?</label>
           <select id="fundActionSelect">
-            <option value="direct_spend">সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)</option>
-            <option value="move_to_main">ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন</option>
+            <option value="direct_spend" data-lang="directSpend">সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)</option>
+            <option value="move_to_main" data-lang="moveToMain">ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন</option>
           </select>
         </div>
         <div class="form-group">
-          <label>টাকার পরিমাণ</label>
+          <label data-lang="fundAmount">টাকার পরিমাণ</label>
           <input type="number" step="any" min="0.01" id="fundAmountInput" required />
         </div>
         <div class="form-group">
-          <label>নোট / বিবরণ</label>
+          <label data-lang="fundNote">নোট / বিবরণ</label>
           <input type="text" id="fundNoteInput" placeholder="যেমন: মাসজিদে দান বা জরুরি খরচ" />
         </div>
-        <button type="submit" class="btn btn-primary">নিশ্চিত করুন</button>
+        <button type="submit" class="btn btn-primary" data-lang="fundConfirmBtn">নিশ্চিত করুন</button>
       </form>
     </div>
   </div>
@@ -921,9 +991,7 @@
     const app = initializeApp(firebaseConfig);
     try {
       getAnalytics(app);
-    } catch (_) {
-      // Analytics may not activate on local file protocol; safe to ignore
-    }
+    } catch (_) {}
 
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -933,6 +1001,8 @@
     let unsubProfile = null;
     let unsubTx = null;
     let unsubPeople = null;
+
+    let currentLang = 'BN'; // DEFAULT LANGUAGE
 
     let profile = {
       onboarded: false,
@@ -952,6 +1022,211 @@
 
     let transactions = [];
     let people = [];
+
+    // Dual-Language localization map
+    const langMap = {
+      BN: {
+        authSub: "অনলাইন সেলারি, খরচ ও দেনা-পাওনা ট্র্যাকার",
+        loginTab: "লগইন",
+        signupTab: "নতুন অ্যাকাউন্ট",
+        emailLabel: "ইমেইল ঠিকানা",
+        passwordLabel: "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",
+        loginBtn: "লগইন করুন",
+        signupBtn: "অ্যাকাউন্ট তৈরি করুন",
+        logoutBtn: "লগআউট",
+        welcomeTitle: "স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন",
+        welcomeSub: "কোনো পূর্বনির্ধারিত টাকা বা ডেটা নেই। আপনার দেশ/কারেন্সি, মাসিক সেলারি ও সেভিংস/দান নিয়ম ঠিক করে শুরু করুন।",
+        setupBtn: "প্রথম সেটআপ সম্পূর্ণ করুন",
+        mainBalLabel: "বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)",
+        salaryMeta: "মাসিক সেলারি",
+        owedByMeMeta: "আপনি দেনা (ঋণ নিয়েছেন)",
+        owedToMeMeta: "আপনি পাবেন (ঋণ দিয়েছেন)",
+        savingsLabel: "মোট সেভিংস ফান্ড",
+        useBtn: "ব্যবহার",
+        charityLabel: "মোট দান ফান্ড",
+        charityBtn: "দান করুন",
+        addSalaryAction: "সেলারী / আয়",
+        addExpenseAction: "খরচ/ঋণ পরিশোধ",
+        addBorrowAction: "ঋণ নেওয়া",
+        recentTx: "সাম্প্রতিক লেনদেন",
+        viewAll: "সব দেখুন",
+        historyTitle: "মাসিক লেনদেন হিস্টোরি",
+        monthFilter: "মাস নির্বাচন",
+        typeFilter: "ধরন ফিল্টার",
+        allTypes: "সব লেনদেন",
+        typeExpense: "খরচ ও ঋণ প্রদান",
+        typeRepayment: "ঋণ পরিশোধ",
+        typeSalary: "সেলারি ও অ্যালোকেশন",
+        typeBorrow: "ঋণ গ্রহণ",
+        typeFund: "সেভিংস/দান থেকে খরচ",
+        peopleTitle: "দেনা-পাওনা ও ব্যক্তি তালিকা",
+        peopleSub: "নেট ব্যালেন্স অটো আপডেট হয়",
+        addPerson: "+ ব্যক্তি যোগ",
+        settingsTitle: "কারেন্সি ও সেলারি সেটিংস",
+        countryCurrency: "দেশ ও কারেন্সি",
+        defaultSalary: "আপনার সেলারি (ইচ্ছামতো)",
+        salaryDay: "মাসের কোন তারিখে পান? (অটো-ফিক্স)",
+        splitRulesTitle: "সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)",
+        splitRulesSub: "সেলারি এড করার সাথে সাথে এই নিয়ম অনুযায়ী টাকা আলাদা হয়ে সেভিংস ও দানে জমা হবে।",
+        savingsMode: "সেভিংস ধরন",
+        savingsValue: "সেভিংস মান (% বা অ্যামাউন্ট)",
+        savingsGoal: "সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)",
+        charityMode: "দান/সদকা ধরন",
+        charityValue: "দান মান (অ্যামাউন্ট বা %)",
+        saveSettings: "সেটিংস সংরক্ষণ করুন",
+        navHome: "হোম",
+        navHistory: "হিস্টোরি",
+        navPeople: "ঋণ ও মানুষ",
+        navSettings: "সেটিংস",
+        addSalaryTitle: "সেলারি বা আয় যোগ করুন",
+        salaryAmount: "টাকার পরিমাণ",
+        salaryDate: "তারিখ",
+        salaryNote: "নোট / বিবরণ",
+        addSalaryConfirmBtn: "যোগ ও স্প্লিট করুন",
+        addExpenseTitle: "খরচ / ঋণ পরিশোধ / ঋণ প্রদান",
+        txActionType: "লেনদেনের ধরন",
+        typeExpenseOpt: "সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)",
+        typeRepayOpt: "কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)",
+        typeLendOpt: "কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)",
+        txCategory: "খাত / ক্যাটাগরি",
+        txPersonSelect: "ব্যক্তি নির্বাচন করুন",
+        txAmount: "টাকার পরিমাণ",
+        txDate: "তারিখ",
+        txNote: "নোট / কেন খরচ বা দেওয়া হলো",
+        addExpenseConfirmBtn: "হিসাব আপডেট করুন",
+        addBorrowTitle: "কারো কাছ থেকে ঋণ নেওয়া",
+        borrowPersonSelect: "যার কাছ থেকে ঋণ নিচ্ছেন",
+        borrowAmount: "টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)",
+        borrowDate: "তারিখ",
+        borrowNote: "নোট",
+        addBorrowConfirmBtn: "ব্যালেন্সে যোগ করুন",
+        addPersonTitle: "নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা",
+        personName: "ব্যক্তির নাম",
+        personRelation: "পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)",
+        noRelation: "এখন কোনো বাকি নেই (0)",
+        oweThem: "আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)",
+        theyOwe: "সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)",
+        personAmount: "পূর্বের টাকার পরিমাণ",
+        savePersonBtn: "সংরক্ষণ করুন",
+        fundAction: "কীভাবে ব্যবহার করতে চান?",
+        directSpend: "সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)",
+        moveToMain: "ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন",
+        fundAmount: "টাকার পরিমাণ",
+        fundNote: "নোট / বিবরণ",
+        fundConfirmBtn: "নিশ্চিত করুন"
+      },
+      EN: {
+        authSub: "Online Salary, Expense & Debt Tracker",
+        loginTab: "Login",
+        signupTab: "Register",
+        emailLabel: "Email Address",
+        passwordLabel: "Password (Min 6 chars)",
+        loginBtn: "Login",
+        signupBtn: "Create Account",
+        logoutBtn: "Logout",
+        welcomeTitle: "Welcome! Configure Profile & Currency",
+        welcomeSub: "No pre-filled values. Define your Country/Currency, typical Monthly Salary, and automatic savings/charity.",
+        setupBtn: "Complete First Setup",
+        mainBalLabel: "Current Main Balance (available to spend or pay)",
+        salaryMeta: "Monthly Salary",
+        owedByMeMeta: "You Owe (Debt)",
+        owedToMeMeta: "Owed to You (Receivable)",
+        savingsLabel: "Total Savings",
+        useBtn: "Use",
+        charityLabel: "Total Charity",
+        charityBtn: "Donate",
+        addSalaryAction: "Add Salary / Income",
+        addExpenseAction: "Expense / Pay Debt",
+        addBorrowAction: "Borrow Money",
+        recentTx: "Recent Transactions",
+        viewAll: "View All",
+        historyTitle: "Monthly Transaction History",
+        monthFilter: "Select Month",
+        typeFilter: "Filter Type",
+        allTypes: "All Transactions",
+        typeExpense: "Expenses & Loans",
+        typeRepayment: "Repayments",
+        typeSalary: "Salary & Splits",
+        typeBorrow: "Borrowing",
+        typeFund: "Fund Expenditures",
+        peopleTitle: "Owed & People List",
+        peopleSub: "Net balances are calculated dynamically",
+        addPerson: "+ Add Person",
+        settingsTitle: "Currency & Salary Settings",
+        countryCurrency: "Country & Currency",
+        defaultSalary: "Your Salary (approximate)",
+        salaryDay: "Expected Salary Date? (Auto-deposit)",
+        splitRulesTitle: "Auto-Allocation Rules (Savings & Charity)",
+        splitRulesSub: "Automatically reserve specific splits the moment any salary is deposited.",
+        savingsMode: "Savings Allocation",
+        savingsValue: "Savings Value (% or fixed)",
+        savingsGoal: "Goal Name (Optional)",
+        charityMode: "Charity Allocation",
+        charityValue: "Charity Value (% or fixed)",
+        saveSettings: "Save Settings",
+        navHome: "Home",
+        navHistory: "History",
+        navPeople: "People",
+        navSettings: "Settings",
+        addSalaryTitle: "Add Salary or Income",
+        salaryAmount: "Amount Received",
+        salaryDate: "Date Recieved",
+        salaryNote: "Notes / Description",
+        addSalaryConfirmBtn: "Deposit & Split",
+        addExpenseTitle: "Register Expense, Lending, or Repayment",
+        txActionType: "Transaction Type",
+        typeExpenseOpt: "General Expense (Groceries, etc.)",
+        typeRepayOpt: "Repay Debt (Reducing Owed)",
+        typeLendOpt: "Lend Money (Smart tracking)",
+        txCategory: "Category",
+        txPersonSelect: "Select Person",
+        txAmount: "Amount",
+        txDate: "Transaction Date",
+        txNote: "Particulars / Notes",
+        addExpenseConfirmBtn: "Update Wallet",
+        addBorrowTitle: "Record Money Borrowed",
+        borrowPersonSelect: "Borrowed From",
+        borrowAmount: "Amount (Loads to spendable)",
+        borrowDate: "Transaction Date",
+        borrowNote: "Details",
+        addBorrowConfirmBtn: "Load spendable & log debt",
+        addPersonTitle: "Add Contact & Previous Net Balance",
+        personName: "Name",
+        personRelation: "Any Outstanding Balance? (Optional)",
+        noRelation: "No current outstanding (0)",
+        oweThem: "I owe them (Owed Debt)",
+        theyOwe: "They owe me (Receivable)",
+        personAmount: "Previous Amount Outstanding",
+        savePersonBtn: "Save Contact",
+        fundAction: "Usage Method",
+        directSpend: "Direct payment from Fund (Spendable untouched)",
+        moveToMain: "Re-integrate into spendable balance",
+        fundAmount: "Amount",
+        fundNote: "Context",
+        fundConfirmBtn: "Confirm Transfer"
+      }
+    };
+
+    window.toggleLanguage = () => {
+      currentLang = currentLang === 'BN' ? 'EN' : 'BN';
+      document.getElementById("langToggleBtn").textContent = currentLang === 'BN' ? 'EN' : 'BN';
+      localizeUI();
+    };
+
+    function localizeUI() {
+      const trans = langMap[currentLang];
+      document.querySelectorAll("[data-lang]").forEach(el => {
+        const key = el.dataset.lang;
+        if (trans[key]) {
+          if (el.tagName === 'INPUT' && el.placeholder) {
+            el.placeholder = trans[key];
+          } else {
+            el.textContent = trans[key];
+          }
+        }
+      });
+      renderAll();
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -980,7 +1255,7 @@
       authMode = mode;
       document.getElementById("tabLogin").classList.toggle("active", mode === "login");
       document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "লগইন করুন" : "অ্যাকাউন্ট তৈরি করুন";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? langMap[currentLang].loginBtn : langMap[currentLang].signupBtn;
     };
 
     document.getElementById("authForm").addEventListener("submit", async (e) => {
@@ -990,14 +1265,14 @@
       try {
         if (authMode === "login") {
           await signInWithEmailAndPassword(auth, email, pass);
-          showToast("সফলভাবে লগইন হয়েছে");
+          showToast(currentLang === 'BN' ? "সফলভাবে লগইন হয়েছে" : "Logged in successfully");
         } else {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           await setDoc(doc(db, "users", cred.user.uid, "meta", "profile"), profile);
-          showToast("নতুন অ্যাকাউন্ট তৈরি হয়েছে");
+          showToast(currentLang === 'BN' ? "নতুন অ্যাকাউন্ট তৈরি হয়েছে" : "New Account Created Successfully");
         }
       } catch (err) {
-        showToast("ত্রুটি: " + err.message);
+        showToast(currentLang === 'BN' ? "ত্রুটি: " + err.message : "Error: " + err.message);
       }
     });
 
@@ -1031,7 +1306,7 @@
         } else {
           profile = { ...profile, ...snap.data() };
         }
-        renderAll();
+        localizeUI();
       });
 
       const txQuery = query(collection(db, "users", uid, "transactions"), orderBy("date", "desc"));
@@ -1064,7 +1339,7 @@
       if (id === "salaryModal") {
         document.getElementById("salaryAmountInput").value = profile.defaultSalary || "";
         document.getElementById("salaryDateInput").value = todayISO();
-        document.getElementById("salaryNoteInput").value = "মাসিক সেলারি";
+        document.getElementById("salaryNoteInput").value = currentLang === 'BN' ? "মাসিক সেলারি" : "Monthly Salary";
         updateSalaryPreview();
       }
       if (id === "expenseModal") {
@@ -1090,11 +1365,41 @@
 
     window.openFundUseModal = (type) => {
       document.getElementById("fundTypeHidden").value = type;
-      document.getElementById("fundUseTitle").textContent =
-        type === "savings" ? "সেভিংস ফান্ড ব্যবহার" : "দান ফান্ড থেকে দান/ব্যবহার";
+      if (currentLang === 'BN') {
+        document.getElementById("fundUseTitle").textContent =
+          type === "savings" ? "সেভিংস ফান্ড ব্যবহার" : "দান ফান্ড থেকে দান/ব্যবহার";
+      } else {
+        document.getElementById("fundUseTitle").textContent =
+          type === "savings" ? "Debit Savings Vault" : "Disburse Charity Funds";
+      }
       document.getElementById("fundAmountInput").value = "";
       document.getElementById("fundNoteInput").value = "";
       document.getElementById("fundUseModal").classList.add("open");
+    };
+
+    // Inline additions
+    window.openInlinePersonInput = async (selectId) => {
+      const term = currentLang === 'BN' ? 'নতুন ব্যক্তির নাম লিখুন' : 'Enter new Contact/Person Name';
+      const pName = prompt(`${term}:`);
+      if (pName && pName.trim()) {
+        try {
+          const docRef = await addDoc(collection(db, "users", currentUser.uid, "people"), {
+            name: pName.trim(),
+            netBalance: 0
+          });
+          showToast(currentLang === 'BN' ? `${pName} যুক্ত হয়েছে` : `${pName} Successfully Added`);
+          // Auto select the new insertion once snapshot update triggers populate
+          setTimeout(() => {
+            const dropdown = document.getElementById(selectId);
+            if (dropdown) {
+              dropdown.value = docRef.id;
+              if (selectId === 'txPersonSelect') updateLendPreview();
+            }
+          }, 1000);
+        } catch (e) {
+          showToast("Error adding name");
+        }
+      }
     };
 
     function populateSettingsForm() {
@@ -1103,7 +1408,7 @@
       document.getElementById("salaryDayInput").value = profile.salaryDay ?? "";
       document.getElementById("savingsMode").value = profile.savingsMode || "none";
       document.getElementById("savingsValue").value = profile.savingsValue || 0;
-      document.getElementById("savingsGoalName").value = profile.savingsGoalName || "জরুরি সঞ্চয়";
+      document.getElementById("savingsGoalName").value = profile.savingsGoalName || (currentLang === 'BN' ? "জরুরি সঞ্চয়" : "Emergency Savings");
       document.getElementById("charityMode").value = profile.charityMode || "none";
       document.getElementById("charityValue").value = profile.charityValue || 0;
     }
@@ -1123,13 +1428,13 @@
         salaryDay: salDay === "" ? null : Number(salDay),
         savingsMode: document.getElementById("savingsMode").value,
         savingsValue: Number(document.getElementById("savingsValue").value || 0),
-        savingsGoalName: document.getElementById("savingsGoalName").value.trim() || "সেভিংস",
+        savingsGoalName: document.getElementById("savingsGoalName").value.trim() || (currentLang === 'BN' ? "সেভিংস" : "Savings"),
         charityMode: document.getElementById("charityMode").value,
         charityValue: Number(document.getElementById("charityValue").value || 0)
       };
 
       await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), updated);
-      showToast("সেটিংস সংরক্ষিত হয়েছে");
+      showToast(currentLang === 'BN' ? "সেটিংস সংরক্ষিত হয়েছে" : "Settings saved successfully");
       switchNav("home");
     });
 
@@ -1158,11 +1463,19 @@
     window.updateSalaryPreview = () => {
       const amt = Number(document.getElementById("salaryAmountInput").value || 0);
       const { sav, chr, spendable } = computeSalarySplit(amt);
-      document.getElementById("salarySplitPreview").innerHTML = `
-        <div><strong>মূল ব্যালেন্সে যোগ হবে:</strong> ${fmt(spendable)}</div>
-        <div><strong>${profile.savingsGoalName || "সেভিংস"} ফান্ডে জমা হবে:</strong> ${fmt(sav)}</div>
-        <div><strong>দান ফান্ডে জমা হবে:</strong> ${fmt(chr)}</div>
-      `;
+      if (currentLang === 'BN') {
+        document.getElementById("salarySplitPreview").innerHTML = `
+          <div><strong>মূল ব্যালেন্সে যোগ হবে:</strong> ${fmt(spendable)}</div>
+          <div><strong>${profile.savingsGoalName || "সেভিংস"} ফান্ডে জমা হবে:</strong> ${fmt(sav)}</div>
+          <div><strong>দান ফান্ডে জমা হবে:</strong> ${fmt(chr)}</div>
+        `;
+      } else {
+        document.getElementById("salarySplitPreview").innerHTML = `
+          <div><strong>Spendable Balance:</strong> ${fmt(spendable)}</div>
+          <div><strong>${profile.savingsGoalName || "Savings"} Fund:</strong> ${fmt(sav)}</div>
+          <div><strong>Charity Fund:</strong> ${fmt(chr)}</div>
+        `;
+      }
     };
 
     document.getElementById("salaryForm").addEventListener("submit", async (e) => {
@@ -1170,7 +1483,7 @@
       if (!currentUser) return;
       const amt = Number(document.getElementById("salaryAmountInput").value);
       const date = document.getElementById("salaryDateInput").value;
-      const note = document.getElementById("salaryNoteInput").value.trim() || "সেলারি / আয়";
+      const note = document.getElementById("salaryNoteInput").value.trim() || (currentLang === 'BN' ? "সেলারি / আয়" : "Salary / Credit Incoming");
       const { sav, chr, spendable } = computeSalarySplit(amt);
 
       await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
@@ -1183,7 +1496,7 @@
       await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "salary",
         title: note,
-        category: "সেলারি",
+        category: currentLang === 'BN' ? "সেলারি" : "Salary",
         amount: amt,
         spendableAdded: spendable,
         savingsAdded: sav,
@@ -1193,13 +1506,13 @@
       });
 
       closeModal("salaryModal");
-      showToast("সেলারি যোগ ও ফান্ডে ভাগ হয়ে গেছে");
+      showToast(currentLang === 'BN' ? "যোগ ও স্প্লিট সম্পন্ন হয়েছে" : "Transferred and Split successfully!");
     });
 
     function populatePersonDropdowns() {
       const opts = people.length
-        ? people.map((p) => `<option value="${p.id}">${p.name} (${p.netBalance < 0 ? "দেনা: " + fmt(Math.abs(p.netBalance)) : p.netBalance > 0 ? "পাওনা: " + fmt(p.netBalance) : "সমান"})</option>`).join("")
-        : `<option value="">আগে "+ ব্যক্তি যোগ" থেকে নাম যুক্ত করুন</option>`;
+        ? people.map((p) => `<option value="${p.id}">${p.name} (${p.netBalance < 0 ? (currentLang === 'BN' ? 'দেনা' : 'Owes you') + ': ' + fmt(Math.abs(p.netBalance)) : p.netBalance > 0 ? (currentLang === 'BN' ? 'পাওনা' : 'You owe them') + ': ' + fmt(p.netBalance) : (currentLang === 'BN' ? 'সমান' : 'Clear')})</option>`).join("")
+        : `<option value="">${currentLang === 'BN' ? 'আগে ব্যক্তি যোগ করুন' : 'Add Name/Contact First'}</option>`;
       document.getElementById("txPersonSelect").innerHTML = opts;
       document.getElementById("borrowPersonSelect").innerHTML = opts;
     }
@@ -1223,15 +1536,21 @@
       document.getElementById("personNameInput").value = "";
       document.getElementById("initialDebtAmount").value = "0";
       closeModal("personModal");
-      showToast("ব্যক্তি যুক্ত হয়েছে");
+      showToast(currentLang === 'BN' ? "ব্যক্তি যুক্ত হয়েছে" : "Person saved");
     });
 
     window.onTxActionTypeChange = () => {
       const action = document.getElementById("txActionType").value;
       document.getElementById("txCategoryGroup").style.display = action === "expense" ? "block" : "none";
       document.getElementById("txPersonGroup").style.display = action === "expense" ? "none" : "block";
-      document.getElementById("txPersonLabel").textContent =
-        action === "repay" ? "কার ঋণ পরিশোধ করছেন?" : "কাকে ঋণ দিচ্ছেন?";
+      
+      if (currentLang === 'BN') {
+        document.getElementById("txPersonLabel").textContent =
+          action === "repay" ? "কার ঋণ পরিশোধ করছেন?" : "কাকে ঋণ দিচ্ছেন?";
+      } else {
+        document.getElementById("txPersonLabel").textContent =
+          action === "repay" ? "Whom are you repaying?" : "Whom are you lending?";
+      }
       updateLendPreview();
     };
 
@@ -1251,10 +1570,17 @@
       }
       const nextNet = Number(person.netBalance || 0) + amt;
       box.style.display = "block";
-      box.innerHTML = `
-        <div><strong>বর্তমান হিসাব:</strong> ${person.netBalance < 0 ? `আপনি ${fmt(Math.abs(person.netBalance))} দেনা ছিলেন` : person.netBalance > 0 ? `আপনি ${fmt(person.netBalance)} পেতেন` : "০"}</div>
-        <div><strong>নতুন হিসাব:</strong> ${nextNet > 0 ? `এখন আপনি ${person.name}-এর কাছে ${fmt(nextNet)} পাবেন` : nextNet < 0 ? `এখনও আপনি ${person.name}-কে ${fmt(Math.abs(nextNet))} দেবেন` : "হিসাব সমান হয়ে গেছে (০)"}</div>
-      `;
+      if (currentLang === 'BN') {
+        box.innerHTML = `
+          <div><strong>বর্তমান হিসাব:</strong> ${person.netBalance < 0 ? `আপনি ${fmt(Math.abs(person.netBalance))} দেনা ছিলেন` : person.netBalance > 0 ? `আপনি ${fmt(person.netBalance)} পেতেন` : "০"}</div>
+          <div><strong>নতুন হিসাব:</strong> ${nextNet > 0 ? `এখন আপনি ${person.name}-এর কাছে ${fmt(nextNet)} পাবেন` : nextNet < 0 ? `এখনও আপনি ${person.name}-কে ${fmt(Math.abs(nextNet))} দেবেন` : "হিসাব সমান হয়ে গেছে (০)"}</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div><strong>Status Quo:</strong> ${person.netBalance < 0 ? `Owed them ${fmt(Math.abs(person.netBalance))}` : person.netBalance > 0 ? `Receivable: ${fmt(person.netBalance)}` : "None"}</div>
+          <div><strong>Updated Net Owed:</strong> ${nextNet > 0 ? `They owe you ${fmt(nextNet)}` : nextNet < 0 ? `Still owe them ${fmt(Math.abs(nextNet))}` : "Perfect Settlement (Clear/0)"}</div>
+        `;
+      }
     };
 
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
@@ -1267,7 +1593,7 @@
       const note = document.getElementById("txNoteInput").value.trim();
 
       if (action === "expense") {
-        const cat = document.getElementById("txCategoryInput").value.trim() || "সাধারণ খরচ";
+        const cat = document.getElementById("txCategoryInput").value.trim() || (currentLang === 'BN' ? "সাধারণ খরচ" : "General Outgoing");
         await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
           mainBalance: Number(profile.mainBalance || 0) - amt
         });
@@ -1283,7 +1609,7 @@
         const personId = document.getElementById("txPersonSelect").value;
         const person = people.find((p) => p.id === personId);
         if (!person) {
-          showToast("আগে একজন ব্যক্তি নির্বাচন করুন");
+          showToast(currentLang === 'BN' ? "আগে একজন ব্যক্তি নির্বাচন করুন" : "Pick a valid contact");
           return;
         }
         const nextNet = Number(person.netBalance || 0) + amt;
@@ -1295,8 +1621,8 @@
         });
         await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
           type: action === "repay" ? "repayment" : "expense",
-          title: action === "repay" ? `ঋণ পরিশোধ - ${person.name}` : `ঋণ প্রদান - ${person.name}`,
-          category: action === "repay" ? "ঋণ পরিশোধ" : "ঋণ প্রদান",
+          title: action === "repay" ? (currentLang === 'BN' ? `ঋণ পরিশোধ - ${person.name}` : `Repaid debt - ${person.name}`) : (currentLang === 'BN' ? `ঋণ প্রদান - ${person.name}` : `Lent funds - ${person.name}`),
+          category: action === "repay" ? (currentLang === 'BN' ? "ঋণ পরিশোধ" : "Repay Owed") : (currentLang === 'BN' ? "ঋণ প্রদান" : "Money Lented"),
           personName: person.name,
           amount: amt,
           note,
@@ -1306,7 +1632,7 @@
       }
 
       closeModal("expenseModal");
-      showToast("হিসাব আপডেট হয়েছে");
+      showToast(currentLang === 'BN' ? "হিসাব আপডেট হয়েছে" : "Updated wallet.");
     });
 
     document.getElementById("borrowForm").addEventListener("submit", async (e) => {
@@ -1315,12 +1641,12 @@
       const personId = document.getElementById("borrowPersonSelect").value;
       const person = people.find((p) => p.id === personId);
       if (!person) {
-        showToast("আগে একজন ব্যক্তি নির্বাচন করুন");
+        showToast(currentLang === 'BN' ? "আগে একজন ব্যক্তি নির্বাচন করুন" : "Select a contact to borrow");
         return;
       }
       const amt = Number(document.getElementById("borrowAmountInput").value);
       const date = document.getElementById("borrowDateInput").value;
-      const note = document.getElementById("borrowNoteInput").value.trim() || "ঋণ গ্রহণ";
+      const note = document.getElementById("borrowNoteInput").value.trim() || (currentLang === 'BN' ? "ঋণ গ্রহণ" : "Borrowed Debt");
 
       await updateDoc(doc(db, "users", currentUser.uid, "people", personId), {
         netBalance: Number(person.netBalance || 0) - amt
@@ -1330,8 +1656,8 @@
       });
       await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "borrow",
-        title: `ঋণ গ্রহণ - ${person.name}`,
-        category: "ঋণ গ্রহণ",
+        title: currentLang === 'BN' ? `ঋণ গ্রহণ - ${person.name}` : `Borrowed from ${person.name}`,
+        category: currentLang === 'BN' ? "ঋণ গ্রহণ" : "Credit Incurred",
         personName: person.name,
         amount: amt,
         note,
@@ -1340,7 +1666,7 @@
       });
 
       closeModal("borrowModal");
-      showToast("ঋণ গ্রহণ ও ব্যালেন্সে যোগ হয়েছে");
+      showToast(currentLang === 'BN' ? "ঋণ গ্রহণ ও ব্যালেন্সে যোগ হয়েছে" : "Added Debt successfully!");
     });
 
     document.getElementById("fundUseForm").addEventListener("submit", async (e) => {
@@ -1349,11 +1675,11 @@
       const type = document.getElementById("fundTypeHidden").value;
       const mode = document.getElementById("fundActionSelect").value;
       const amt = Number(document.getElementById("fundAmountInput").value);
-      const note = document.getElementById("fundNoteInput").value.trim() || (type === "charity" ? "দান/সদকা" : "সেভিংস ব্যবহার");
+      const note = document.getElementById("fundNoteInput").value.trim() || (type === "charity" ? (currentLang === 'BN' ? "দান/সদকা" : "General Alms") : (currentLang === 'BN' ? "সেভিংস ব্যবহার" : "Used Savings"));
 
       const currentFund = type === "savings" ? Number(profile.savingsBalance || 0) : Number(profile.charityBalance || 0);
       if (amt > currentFund) {
-        showToast("ফান্ডে পর্যাপ্ত ব্যালেন্স নেই");
+        showToast(currentLang === 'BN' ? "ফান্ডে পর্যাপ্ত ব্যালেন্স নেই" : "Inadequate fund Balance");
         return;
       }
 
@@ -1369,20 +1695,20 @@
       await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "fund_spend",
         title: note,
-        category: type === "charity" ? "দান ফান্ড" : "সেভিংস ফান্ড",
+        category: type === "charity" ? (currentLang === 'BN' ? "দান ফান্ড" : "Charity Vault") : (currentLang === 'BN' ? "সেভিংস ফান্ড" : "Savings Vault"),
         amount: amt,
         impactOnMain: mode === "move_to_main" ? amt : 0,
         date: todayISO()
       });
 
       closeModal("fundUseModal");
-      showToast("ফান্ড আপডেট হয়েছে");
+      showToast(currentLang === 'BN' ? "ফান্ড আপডেট হয়েছে" : "Updated Funds successfully!");
     });
 
     window.deleteTx = async (id) => {
       if (!currentUser) return;
       await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
-      showToast("এন্ট্রি মুছে ফেলা হয়েছে");
+      showToast(currentLang === 'BN' ? "এন্ট্রি মুছে ফেলা হয়েছে" : "Transaction Removed.");
     };
 
     function renderAll() {
@@ -1391,9 +1717,10 @@
       document.getElementById("savingsBalanceText").textContent = fmt(profile.savingsBalance);
       document.getElementById("charityBalanceText").textContent = fmt(profile.charityBalance);
 
+      const daysLabel = currentLang === 'BN' ? 'তারিখ' : 'date';
       document.getElementById("salaryInfoText").textContent = profile.defaultSalary
-        ? `${fmt(profile.defaultSalary)}${profile.salaryDay ? ` (${profile.salaryDay} তারিখ)` : ""}`
-        : "সেট করা হয়নি";
+        ? `${fmt(profile.defaultSalary)}${profile.salaryDay ? ` (${profile.salaryDay} ${daysLabel})` : ""}`
+        : (currentLang === 'BN' ? "সেট করা হয়নি" : "Not Set");
 
       let owedByMe = 0;
       let owedToMe = 0;
@@ -1437,7 +1764,7 @@
     function renderRecentTx() {
       const box = document.getElementById("recentTxList");
       if (!transactions.length) {
-        box.innerHTML = `<div class="empty-state">এখনো কোনো লেনদেন যুক্ত করা হয়নি। ওপরে সেলারি বা খরচ যোগ করে শুরু করুন।</div>`;
+        box.innerHTML = `<div class="empty-state">${currentLang === 'BN' ? "এখনো কোনো লেনদেন যুক্ত করা হয়নি। ওপরে সেলারি বা খরচ যোগ করে শুরু করুন।" : "No Transaction history recorded yet. Add some transaction to initialize the list."}</div>`;
         return;
       }
       box.innerHTML = transactions.slice(0, 5).map((t) => renderTxRow(t, false)).join("");
@@ -1454,7 +1781,7 @@
 
       const box = document.getElementById("fullHistoryList");
       if (!filtered.length) {
-        box.innerHTML = `<div class="empty-state">এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।</div>`;
+        box.innerHTML = `<div class="empty-state">${currentLang === 'BN' ? "এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।" : "No transaction matching this filters."}</div>`;
         return;
       }
       box.innerHTML = filtered.map((t) => renderTxRow(t, true)).join("");
@@ -1463,19 +1790,19 @@
     function renderPeople() {
       const box = document.getElementById("peopleList");
       if (!people.length) {
-        box.innerHTML = `<div class="empty-state">কোনো ব্যক্তি যুক্ত করা হয়নি। "+ ব্যক্তি যোগ" চেপে যাদের সাথে দেনা-পাওনা আছে তাদের যুক্ত করুন।</div>`;
+        box.innerHTML = `<div class="empty-state">${currentLang === 'BN' ? 'কোনো ব্যক্তি যুক্ত করা হয়নি। "+ ব্যক্তি যোগ" চেপে যাদের সাথে দেনা-পাওনা আছে তাদের যুক্ত করুন।' : 'Add contact ledger by clicking "+ Add person"'}</div>`;
         return;
       }
       box.innerHTML = people
         .map((p) => {
           const nb = Number(p.netBalance || 0);
-          let statusText = "হিসাব সমান (0)";
+          let statusText = currentLang === 'BN' ? "হিসাব সমান (0)" : "settled (0)";
           let colorClass = "";
           if (nb < 0) {
-            statusText = `আপনি দেবেন (ঋণ নিয়েছেন): ${fmt(Math.abs(nb))}`;
+            statusText = currentLang === 'BN' ? `আপনি দেবেন (ঋণ নিয়েছেন): ${fmt(Math.abs(nb))}` : `You owe them: ${fmt(Math.abs(nb))}`;
             colorClass = "text-danger";
           } else if (nb > 0) {
-            statusText = `আপনি পাবেন (ঋণ দিয়েছেন): ${fmt(nb)}`;
+            statusText = currentLang === 'BN' ? `আপনি পাবেন (ঋণ দিয়েছেন): ${fmt(nb)}` : `They owe you: ${fmt(nb)}`;
             colorClass = "text-success";
           }
           return `
@@ -1492,4 +1819,4 @@
     }
   </script>
 </body>
-</html>
+  </html>
