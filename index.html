@@ -86,23 +86,17 @@
       display: block;
     }
 
-    .connection-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 8px;
-      margin-left: auto;
-      margin-right: 8px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      color: #047857;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+    .topbar .brand-title { display: none; }
+    .topbar .brand-logo { width: 142px; height: 36px; flex: 0 0 142px; }
+    .topbar .brand { gap: 7px; min-width: 0; }
+    .topbar .brand-sub { font-size: 10px; overflow-wrap: anywhere; }
+    .lang-toggle { min-width: 48px; font-weight: 700; }
+    @media (max-width: 390px) {
+      .topbar { padding: 10px 10px; gap: 6px; }
+      .topbar .brand-logo { width: 112px; height: 32px; flex-basis: 112px; }
+      .topbar .brand-sub { display: none; }
+      .topbar .icon-btn { padding: 7px 8px; }
     }
-    .connection-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .connection-status.offline { background: #fff7ed; color: #c2410c; }
-    .connection-status.syncing { background: #eff6ff; color: #1d4ed8; }
 
     .brand-title {
       font-weight: 700;
@@ -501,6 +495,10 @@
       </div>
     </div>
 
+    <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px;">
+      <button type="button" class="icon-btn lang-toggle" onclick="toggleAppLanguage()">EN</button>
+    </div>
+
     <div class="tabs-row">
       <button type="button" id="tabLogin" class="tab-pill active" onclick="switchAuthTab('login')">লগইন</button>
       <button type="button" id="tabSignup" class="tab-pill" onclick="switchAuthTab('signup')">নতুন অ্যাকাউন্ট</button>
@@ -525,11 +523,10 @@
       <div class="brand">
         <img class="brand-logo" src="./assets/amar-hisab-logo.svg" alt="Amar Hisab লোগো" />
         <div>
-          <p class="brand-title">Amar Hisab</p>
           <p class="brand-sub" id="userEmailSub">অ্যাকাউন্ট</p>
         </div>
       </div>
-      <span id="connectionStatus" class="connection-status">অনলাইন</span>
+      <button type="button" class="icon-btn lang-toggle" onclick="toggleAppLanguage()" aria-label="ভাষা পরিবর্তন">EN</button>
       <button type="button" class="icon-btn" onclick="logoutUser()">লগআউট</button>
     </header>
 
@@ -910,6 +907,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getAuth,
       createUserWithEmailAndPassword,
@@ -944,6 +942,12 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (_) {
+      // Analytics may not activate on local file protocol; safe to ignore
+    }
+
     const auth = getAuth(app);
     // Persistent IndexedDB cache: reads remain available offline and writes queue
     // locally, then sync to this signed-in user's Firestore path when online.
@@ -957,26 +961,6 @@
       db = getFirestore(app);
     }
 
-    const connectionStatus = document.getElementById("connectionStatus");
-    function updateConnectionStatus() {
-      if (!connectionStatus) return;
-      connectionStatus.classList.toggle("offline", !navigator.onLine);
-      connectionStatus.classList.remove("syncing");
-      connectionStatus.textContent = navigator.onLine ? "অনলাইন" : "অফলাইন · সেভ হবে পরে";
-    }
-    window.addEventListener("online", updateConnectionStatus);
-    window.addEventListener("offline", updateConnectionStatus);
-    updateConnectionStatus();
-
-    // Firestore queues these writes in IndexedDB while offline. Do not keep the
-    // form waiting for a server acknowledgement that cannot arrive until reconnect.
-    function saveWrite(writePromise) {
-      Promise.resolve(writePromise).catch((err) => {
-        console.error("Firestore write/sync error:", err);
-        showToast("সিঙ্কে সমস্যা হয়েছে: " + (err.message || "আবার চেষ্টা করুন"));
-      });
-      return Promise.resolve();
-    }
 
     let currentUser = null;
     let authMode = "login";
@@ -1178,7 +1162,7 @@
         charityValue: Number(document.getElementById("charityValue").value || 0)
       };
 
-      await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), updated));
+      await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), updated);
       showToast("সেটিংস সংরক্ষিত হয়েছে");
       switchNav("home");
     });
@@ -1223,14 +1207,14 @@
       const note = document.getElementById("salaryNoteInput").value.trim() || "সেলারি / আয়";
       const { sav, chr, spendable } = computeSalarySplit(amt);
 
-      await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
+      await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
         onboarded: true,
         mainBalance: Number(profile.mainBalance || 0) + spendable,
         savingsBalance: Number(profile.savingsBalance || 0) + sav,
         charityBalance: Number(profile.charityBalance || 0) + chr
-      }));
+      });
 
-      await saveWrite(addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "salary",
         title: note,
         category: "সেলারি",
@@ -1240,7 +1224,7 @@
         charityAdded: chr,
         impactOnMain: spendable,
         date
-      }));
+      });
 
       closeModal("salaryModal");
       showToast("সেলারি যোগ ও ফান্ডে ভাগ হয়ে গেছে");
@@ -1265,10 +1249,10 @@
       if (rel === "owe_them") netBalance = -Math.abs(initAmt);
       if (rel === "they_owe") netBalance = Math.abs(initAmt);
 
-      await saveWrite(addDoc(collection(db, "users", currentUser.uid, "people"), {
+      await addDoc(collection(db, "users", currentUser.uid, "people"), {
         name,
         netBalance
-      }));
+      });
 
       document.getElementById("personNameInput").value = "";
       document.getElementById("initialDebtAmount").value = "0";
@@ -1318,17 +1302,17 @@
 
       if (action === "expense") {
         const cat = document.getElementById("txCategoryInput").value.trim() || "সাধারণ খরচ";
-        await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
+        await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
           mainBalance: Number(profile.mainBalance || 0) - amt
-        }));
-        await saveWrite(addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        });
+        await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
           type: "expense",
           title: note || cat,
           category: cat,
           amount: amt,
           impactOnMain: -amt,
           date
-        }));
+        });
       } else {
         const personId = document.getElementById("txPersonSelect").value;
         const person = people.find((p) => p.id === personId);
@@ -1337,13 +1321,13 @@
           return;
         }
         const nextNet = Number(person.netBalance || 0) + amt;
-        await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "people", personId), {
+        await updateDoc(doc(db, "users", currentUser.uid, "people", personId), {
           netBalance: nextNet
-        }));
-        await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
+        });
+        await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
           mainBalance: Number(profile.mainBalance || 0) - amt
-        }));
-        await saveWrite(addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        });
+        await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
           type: action === "repay" ? "repayment" : "expense",
           title: action === "repay" ? `ঋণ পরিশোধ - ${person.name}` : `ঋণ প্রদান - ${person.name}`,
           category: action === "repay" ? "ঋণ পরিশোধ" : "ঋণ প্রদান",
@@ -1352,7 +1336,7 @@
           note,
           impactOnMain: -amt,
           date
-        }));
+        });
       }
 
       closeModal("expenseModal");
@@ -1372,13 +1356,13 @@
       const date = document.getElementById("borrowDateInput").value;
       const note = document.getElementById("borrowNoteInput").value.trim() || "ঋণ গ্রহণ";
 
-      await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "people", personId), {
+      await updateDoc(doc(db, "users", currentUser.uid, "people", personId), {
         netBalance: Number(person.netBalance || 0) - amt
-      }));
-      await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
+      });
+      await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
         mainBalance: Number(profile.mainBalance || 0) + amt
-      }));
-      await saveWrite(addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+      });
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "borrow",
         title: `ঋণ গ্রহণ - ${person.name}`,
         category: "ঋণ গ্রহণ",
@@ -1387,7 +1371,7 @@
         note,
         impactOnMain: amt,
         date
-      }));
+      });
 
       closeModal("borrowModal");
       showToast(navigator.onLine ? "ঋণ গ্রহণ ও ব্যালেন্সে যোগ হয়েছে" : "অফলাইনে সেভ হয়েছে · অনলাইন হলে সিঙ্ক হবে");
@@ -1410,20 +1394,20 @@
       const nextFund = currentFund - amt;
       const nextMain = mode === "move_to_main" ? Number(profile.mainBalance || 0) + amt : Number(profile.mainBalance || 0);
 
-      await saveWrite(updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
+      await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
         savingsBalance: type === "savings" ? nextFund : Number(profile.savingsBalance || 0),
         charityBalance: type === "charity" ? nextFund : Number(profile.charityBalance || 0),
         mainBalance: nextMain
-      }));
+      });
 
-      await saveWrite(addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
         type: "fund_spend",
         title: note,
         category: type === "charity" ? "দান ফান্ড" : "সেভিংস ফান্ড",
         amount: amt,
         impactOnMain: mode === "move_to_main" ? amt : 0,
         date: todayISO()
-      }));
+      });
 
       closeModal("fundUseModal");
       showToast(navigator.onLine ? "ফান্ড আপডেট হয়েছে" : "অফলাইনে সেভ হয়েছে · অনলাইন হলে সিঙ্ক হবে");
@@ -1431,7 +1415,7 @@
 
     window.deleteTx = async (id) => {
       if (!currentUser) return;
-      await saveWrite(deleteDoc(doc(db, "users", currentUser.uid, "transactions", id)));
+      await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
       showToast("এন্ট্রি মুছে ফেলা হয়েছে");
     };
 
@@ -1542,6 +1526,196 @@
     }
   </script>
   <script>
+    // Lightweight Bengali/English interface switch. Language choice is kept on this device.
+    const UI_TRANSLATIONS = {
+      "সেলারি, খরচ, সেভিংস ও দেনা-পাওনার হিসাব":"Salary, expenses, savings and debt tracker",
+      "লগইন":"Login", "নতুন অ্যাকাউন্ট":"Create account", "ইমেইল ঠিকানা":"Email address",
+      "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)":"Password (at least 6 characters)", "লগইন করুন":"Log in",
+      "অ্যাকাউন্ট":"Account", "লগআউট":"Log out", "স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন":"Welcome! Set up your profile and currency",
+      "প্রথম সেটআপ সম্পূর্ণ করুন":"Complete setup", "বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)":"Current main balance (for expenses and debts)",
+      "মাসিক সেলারি":"Monthly salary", "সেট করা হয়নি":"Not set", "আপনি দেনা (ঋণ নিয়েছেন)":"You owe (borrowed)",
+      "আপনি পাবেন (ঋণ দিয়েছেন)":"You are owed (lent)", "মোট সেভিংস ফান্ড":"Total savings fund", "ব্যবহার":"Use",
+      "মোট দান ফান্ড":"Total charity fund", "দান করুন":"Donate", "সেলারি / আয়":"Salary / Income",
+      "খরচ / ঋণ হিসাব":"Expenses / Debt", "ঋণ নেওয়া":"Borrow money", "সাম্প্রতিক লেনদেন":"Recent transactions",
+      "সব দেখুন":"View all", "মাসিক লেনদেন হিস্টোরি":"Monthly transaction history", "মাস নির্বাচন":"Select month",
+      "ধরন ফিল্টার":"Filter by type", "সব লেনদেন":"All transactions", "খরচ ও ঋণ প্রদান":"Expenses and lending",
+      "ঋণ পরিশোধ":"Debt repayment", "সেলারি ও অ্যালোকেশন":"Salary and allocation", "ঋণ গ্রহণ":"Borrowing",
+      "সেভিংস/দান থেকে খরচ":"Spend from savings/charity", "দেনা-পাওনা ও ব্যক্তি তালিকা":"Debts and people",
+      "নেট ব্যালেন্স অটো আপডেট হয়":"Net balance updates automatically", "+ ব্যক্তি যোগ":"+ Add person",
+      "কারেন্সি ও সেলারি সেটিংস":"Currency and salary settings", "দেশ ও কারেন্সি":"Country and currency",
+      "সৌদি আরব — রিয়াল (SAR ﷼)":"Saudi Arabia — Riyal (SAR ﷼)", "বাংলাদেশ — টাকা (BDT ৳)":"Bangladesh — Taka (BDT ৳)",
+      "সংযুক্ত আরব আমিরাত — দিরহাম (AED د.إ)":"United Arab Emirates — Dirham (AED)", "কাতার — রিয়াল (QAR ر.ق)":"Qatar — Riyal (QAR)",
+      "কুয়েত — দিনার (KWD د.ك)":"Kuwait — Dinar (KWD)", "ওমান — রিয়াল (OMR ر.ع.)":"Oman — Riyal (OMR)",
+      "বাহরাইন — দিনার (BHD .د.ب)":"Bahrain — Dinar (BHD)", "ভারত — রুপি (INR ₹)":"India — Rupee (INR ₹)",
+      "মালয়েশিয়া — রিঙ্গিত (MYR RM)":"Malaysia — Ringgit (MYR RM)", "যুক্তরাষ্ট্র / গ্লোবাল (USD $)":"United States / Global (USD $)",
+      "যুক্তরাজ্য — পাউন্ড (GBP £)":"United Kingdom — Pound (GBP £)", "ইউরোপ — ইউরো (EUR €)":"Europe — Euro (EUR €)",
+      "আপনার সেলারি (ইচ্ছামতো)":"Your salary (optional)", "মাসের কোন তারিখে পান?":"Which day of the month do you receive it?",
+      "সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)":"Automatic salary allocation (Savings & Charity)",
+      "সেভিংস ধরন":"Savings type", "কোনো অটো সেভিংস নেই":"No automatic savings", "শতাংশ (%) প্রতি সেলারিতে":"Percentage (%) of each salary",
+      "নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে":"Fixed amount from each salary", "সেভিংস মান (% বা অ্যামাউন্ট)":"Savings value (% or amount)",
+      "সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)":"Savings purpose/goal (optional)", "দান/সদকা ধরন":"Charity type",
+      "কোনো অটো দান নেই":"No automatic charity", "নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে":"Fixed amount from each salary",
+      "শতাংশ (%) প্রতি সেলারিতে":"Percentage (%) of each salary", "দান মান (অ্যামাউন্ট বা %)":"Charity value (amount or %)",
+      "সেটিংস সংরক্ষণ করুন":"Save settings", "হোম":"Home", "হিস্টোরি":"History", "ঋণ ও মানুষ":"Debts & People", "সেটিংস":"Settings",
+      "সেলারি বা আয় যোগ করুন":"Add salary or income", "টাকার পরিমাণ":"Amount", "তারিখ":"Date", "নোট / বিবরণ":"Note / Description",
+      "সেলারি যোগ ও অটো-স্প্লিট করুন":"Add salary and allocate automatically", "খরচ / ঋণ পরিশোধ / ঋণ প্রদান":"Expense / Repayment / Lending",
+      "লেনদেনের ধরন":"Transaction type", "সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)":"Regular expense (e.g. household, food)",
+      "কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)":"Repay a loan (to someone you borrowed from)",
+      "কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)":"Lend money (smart net balance)", "খাত / ক্যাটাগরি":"Category",
+      "ব্যক্তি নির্বাচন করুন":"Select person", "নোট / কেন খরচ বা দেওয়া হলো":"Note / Reason for expense or payment", "হিসাব আপডেট করুন":"Update records",
+      "কারো কাছ থেকে ঋণ নেওয়া":"Borrow from someone", "যার কাছ থেকে ঋণ নিচ্ছেন":"Person you are borrowing from",
+      "টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)":"Amount (will be added to main balance)", "নোট":"Note", "ঋণ গ্রহণ ও ব্যালেন্সে যোগ করুন":"Borrow and add to balance",
+      "নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা":"New person and opening balance", "ব্যক্তির নাম":"Person's name",
+      "পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)":"Previous balance, if any (optional)", "এখন কোনো বাকি নেই (0)":"No outstanding balance (0)",
+      "আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)":"I borrowed from them (I owe)", "সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)":"They borrowed from me (they owe me)",
+      "পূর্বের টাকার পরিমাণ":"Previous amount", "সংরক্ষণ করুন":"Save", "ফান্ড ব্যবহার":"Use fund", "কীভাবে ব্যবহার করতে চান?":"How would you like to use it?",
+      "সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)":"Record directly as expense/donation (main balance unchanged)",
+      "ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন":"Transfer from fund to main balance", "নিশ্চিত করুন":"Confirm",
+      "এখনো কোনো লেনদেন যুক্ত করা হয়নি। ওপরে সেলারি বা খরচ যোগ করে শুরু করুন।":"No transactions yet. Add salary or an expense above to get started.",
+      "এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।":"No transactions found for this filter.",
+      "কোনো ব্যক্তি যুক্ত করা হয়নি। \"+ ব্যক্তি যোগ\" চেপে যাদের সাথে দেনা-পাওনা আছে তাদের যুক্ত করুন।":"No people added. Tap \"+ Add person\" to add people you owe or who owe you.",
+      "আগে \"+ ব্যক্তি যোগ\" থেকে নাম যুক্ত করুন":"Add a person first using \"+ Add person\"",
+      "বর্তমান হিসাব:":"Current balance:", "নতুন হিসাব:":"New balance:", "এখনো কোনো লেনদেন যুক্ত করা হয়নি।":"No transactions have been added yet.",
+      "✕":"✕"
+    };
+    const UI_BN = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([bn,en]) => [en,bn]));
+    let appLanguage = localStorage.getItem('amarHisabLanguage') || 'bn';
+    function translateTextNode(node) {
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const raw = node.nodeValue, trimmed = raw.trim();
+      if (!trimmed) return;
+      const dict = appLanguage === 'en' ? UI_TRANSLATIONS : UI_BN;
+      if (dict[trimmed]) node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+    }
+    function applyAppLanguage() {
+      document.documentElement.lang = appLanguage;
+      document.querySelectorAll('body *').forEach(el => {
+        el.childNodes.forEach(translateTextNode);
+        ['placeholder','title','aria-label'].forEach(attr => {
+          const value = el.getAttribute && el.getAttribute(attr);
+          const dict = appLanguage === 'en' ? UI_TRANSLATIONS : UI_BN;
+          if (value && dict[value]) el.setAttribute(attr, dict[value]);
+        });
+      });
+      document.querySelectorAll('.lang-toggle').forEach(btn => btn.textContent = appLanguage === 'bn' ? 'EN' : 'বাংলা');
+      document.title = appLanguage === 'bn' ? 'Amar Hisab — স্মার্ট সেলারি, খরচ ও ঋণ ট্র্যাকার' : 'Amar Hisab — Smart Salary, Expense & Debt Tracker';
+    }
+    function toggleAppLanguage() {
+      appLanguage = appLanguage === 'bn' ? 'en' : 'bn';
+      localStorage.setItem('amarHisabLanguage', appLanguage);
+      applyAppLanguage();
+    }
+    window.toggleAppLanguage = toggleAppLanguage;
+    applyAppLanguage();
+    const languageObserver = new MutationObserver(records => {
+      records.forEach(record => {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
+          else if (node.nodeType === Node.ELEMENT_NODE) {
+            node.childNodes.forEach(translateTextNode);
+            node.querySelectorAll('*').forEach(el => el.childNodes.forEach(translateTextNode));
+          }
+        });
+      });
+    });
+    languageObserver.observe(document.body, { childList: true, subtree: true });
+  </script>
+
+  <style>
+    #installWelcome{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.58);backdrop-filter:blur(5px)}
+    #installWelcome .install-card{width:min(100%,390px);background:#fff;border-radius:24px;padding:26px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.24);text-align:center;color:#0f172a}
+    #installWelcome .install-mark{width:72px;height:72px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;font-size:30px;font-weight:800}
+    #installWelcome h2{font-size:23px;margin:0 0 8px}
+    #installWelcome p{font-size:15px;line-height:1.65;color:#64748b;margin:0 0 20px}
+    #installWelcome .install-actions{display:flex;gap:10px}
+    #installWelcome button{border:0;border-radius:13px;padding:13px 15px;font:inherit;font-weight:700;cursor:pointer}
+    #installNow{flex:1;background:#0f766e;color:#fff}
+    #installLater{background:#f1f5f9;color:#334155}
+    #installHelp{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#f0fdfa;color:#115e59;font-size:13px;line-height:1.6;text-align:left}
+  </style>
+  <div id="installWelcome" role="dialog" aria-modal="true" aria-labelledby="installHeading">
+    <div class="install-card">
+      <div class="install-mark">AH</div>
+      <h2 id="installHeading">Amar Hisab অ্যাপ ইনস্টল করুন</h2>
+      <p id="installDescription">মোবাইলে সহজে হিসাব রাখতে Amar Hisab আপনার হোম স্ক্রিনে ইনস্টল করুন।</p>
+      <div class="install-actions">
+        <button id="installNow" type="button">ইনস্টল করুন</button>
+        <button id="installLater" type="button">পরে</button>
+      </div>
+      <div id="installHelp"></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const welcome = document.getElementById('installWelcome');
+      const installBtn = document.getElementById('installNow');
+      const laterBtn = document.getElementById('installLater');
+      const help = document.getElementById('installHelp');
+      let deferredInstallPrompt = null;
+      const isStandalone = () =>
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      const showWelcome = () => {
+        if (isStandalone() || localStorage.getItem('amarHisabInstallSeen') === '1') return;
+        const english = (localStorage.getItem('amarHisabLanguage') || 'bn') === 'en';
+        document.getElementById('installHeading').textContent = english ? 'Install Amar Hisab' : 'Amar Hisab অ্যাপ ইনস্টল করুন';
+        document.getElementById('installDescription').textContent = english
+          ? 'Install Amar Hisab on your home screen to manage your accounts easily.'
+          : 'মোবাইলে সহজে হিসাব রাখতে Amar Hisab আপনার হোম স্ক্রিনে ইনস্টল করুন।';
+        installBtn.textContent = english ? 'Install' : 'ইনস্টল করুন';
+        laterBtn.textContent = english ? 'Later' : 'পরে';
+        welcome.style.display = 'flex';
+      };
+      const hideWelcome = () => { welcome.style.display = 'none'; };
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        localStorage.setItem('amarHisabInstallSeen', '1');
+        hideWelcome();
+      });
+
+      installBtn.addEventListener('click', async () => {
+        const english = (localStorage.getItem('amarHisabLanguage') || 'bn') === 'en';
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            localStorage.setItem('amarHisabInstallSeen', '1');
+            hideWelcome();
+          }
+          return;
+        }
+        help.style.display = 'block';
+        help.textContent = english
+          ? 'If the install window did not appear: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. On iPhone, use Safari → Share → Add to Home Screen.'
+          : 'ইনস্টল অপশন না এলে ব্রাউজারের মেনু (⋮) খুলে “Install app” অথবা “Add to Home screen” নির্বাচন করুন। iPhone হলে Safari → Share → Add to Home Screen চাপুন।';
+        installBtn.textContent = english ? 'Got it' : 'বুঝেছি';
+        installBtn.onclick = () => {
+          localStorage.setItem('amarHisabInstallSeen', '1');
+          hideWelcome();
+        };
+      });
+
+      laterBtn.addEventListener('click', () => {
+        localStorage.setItem('amarHisabInstallSeen', '1');
+        hideWelcome();
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(showWelcome, 900), { once: true });
+      } else {
+        setTimeout(showWelcome, 900);
+      }
+    })();
+  </script>
+
+  <script>
     // Service worker caches the app shell for repeat visits and installed use.
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
@@ -1550,4 +1724,4 @@
     }
   </script>
 </body>
-</html>
+            </html>
