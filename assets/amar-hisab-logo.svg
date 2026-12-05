@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-labelledby="t d">
+<title id="t">Amar Hisab</title><desc id="d">Ledger, calculator and rising chart mark with Amar Hisab wordmark</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0f766e"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+<g transform="translate(8 8)"><rect width="104" height="104" rx="25" fill="url(#g)"/>
+<path d="M25 29h29a8 8 0 0 1 8 8v44H33a8 8 0 0 1-8-8z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M58 37h15a7 7 0 0 1 7 7v37H58" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M34 43h17M34 55h17M34 67h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M64 66l8-8 7 5 10-15" fill="none" stroke="#a7f3d0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78 48h11v11" fill="none" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 78h5m8 0h5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+<text x="132" y="72" font-family="Arial, sans-serif" font-size="47" font-weight="700" fill="#0f172a">Amar <tspan fill="#0f766e">Hisab</tspan></text>
+</svg>
