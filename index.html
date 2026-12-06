@@ -884,6 +884,13 @@
           <button type="submit" class="btn btn-primary" style="margin-top:6px;">সেটিংস সংরক্ষণ করুন</button>
         </form>
       </div>
+
+      <div class="card" style="border:1px solid #fecaca; margin-bottom:22px;">
+        <h3 style="margin:0 0 8px; font-size:15.5px; color:#b91c1c;">ডেটা ম্যানেজমেন্ট</h3>
+        <p class="item-sub" style="margin:0 0 12px;">সব টেস্ট হিসাব মুছে একদম নতুন করে শুরু করতে পারবেন। আপনার লগইন অ্যাকাউন্ট, নাম, কারেন্সি ও সেলারি/সেভিংস সেটিংস অক্ষত থাকবে।</p>
+        <button type="button" class="btn" style="background:#dc2626;color:#fff;border:0;" onclick="confirmClearAllData()">সব হিসাব ক্লিয়ার করুন</button>
+        <p class="item-sub" style="margin:9px 0 0; color:#b91c1c;">সতর্কতা: মুছে ফেলা হিসাব আর ফেরত আনা যাবে না। এই কাজের জন্য ইন্টারনেট সংযোগ প্রয়োজন।</p>
+      </div>
     </section>
 
     <!-- BOTTOM NAV -->
@@ -951,7 +958,9 @@
 
         <div class="form-group" id="txCategoryGroup">
           <label>খাত / ক্যাটাগরি</label>
-          <input type="text" id="txCategoryInput" placeholder="যেমন: বাড়ির খরচ, রুম ভাড়া" />
+          <input type="text" id="txCategoryInput" list="expenseCategorySuggestions" autocomplete="off" placeholder="যেমন: বাড়ির খরচ, রুম ভাড়া" oninput="refreshExpenseCategorySuggestions()" />
+          <datalist id="expenseCategorySuggestions"></datalist>
+          <small class="muted">আগে ব্যবহার করা খাতের নাম লিখলে ১–২ অক্ষর থেকেই সাজেশন দেখাবে।</small>
         </div>
 
         <div class="form-group" id="txPersonGroup" style="display:none;">
@@ -1043,6 +1052,42 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT PERSON DETAILS -->
+  <div id="editPersonModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>ব্যক্তির তথ্য এডিট করুন</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('editPersonModal')">✕</button>
+      </div>
+      <form id="editPersonForm">
+        <input type="hidden" id="editPersonId" />
+        <div class="form-group"><label>ব্যক্তির নাম</label><input id="editPersonName" type="text" required /></div>
+        <div class="form-group"><label>মোবাইল নম্বর <span class="item-sub">(ঐচ্ছিক)</span></label><input id="editPersonPhone" type="tel" inputmode="tel" /></div>
+        <button type="submit" class="btn btn-primary">তথ্য সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADJUST PERSON BALANCE -->
+  <div id="adjustPersonModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>ব্যক্তির দেনা-পাওনা ঠিক করুন</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('adjustPersonModal')">✕</button>
+      </div>
+      <form id="adjustPersonForm">
+        <input type="hidden" id="adjustPersonId" />
+        <p id="adjustPersonCurrent" class="item-sub"></p>
+        <div class="form-group"><label>কোন হিসাব পরিবর্তন করবেন?</label><select id="adjustPersonDirection"><option value="1">আপনি তার কাছ থেকে পাবেন (ব্যালেন্স বাড়বে)</option><option value="-1">আপনি তাকে দেবেন (ব্যালেন্স কমবে)</option></select></div>
+        <div class="form-group"><label>টাকার পরিমাণ</label><input id="adjustPersonAmount" type="number" min="0.01" step="any" required /></div>
+        <div class="form-group"><label>তারিখ</label><input id="adjustPersonDate" type="date" required /></div>
+        <div class="form-group"><label>কারণ / নোট</label><input id="adjustPersonNote" type="text" placeholder="যেমন: আগের অঙ্ক ভুল ছিল" /></div>
+        <p class="item-sub">এই সংশোধনে ব্যক্তির দেনা-পাওনা ও মূল ব্যালেন্স বিপরীত দিকে সমন্বয় হবে।</p>
+        <button type="submit" class="btn btn-primary">ব্যালেন্স সংশোধন করুন</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: EDIT PERSON-LINKED TRANSACTION -->
   <div id="editPersonTxModal" class="modal-backdrop">
     <div class="modal-sheet">
@@ -1104,9 +1149,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getAuth,
+      initializeAuth,
+      indexedDBLocalPersistence,
       createUserWithEmailAndPassword,
       updateProfile,
       signInWithEmailAndPassword,
@@ -1126,6 +1172,7 @@
       query,
       orderBy,
       onSnapshot,
+      getDocsFromServer,
       deleteDoc,
       writeBatch,
       increment
@@ -1142,13 +1189,14 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    // IndexedDB persistence restores a previously signed-in account offline.
+    // First-time sign-in still requires a network connection.
+    let auth;
     try {
-      getAnalytics(app);
-    } catch (_) {
-      // Analytics may not activate on local file protocol; safe to ignore
+      auth = initializeAuth(app, { persistence: indexedDBLocalPersistence });
+    } catch (authInitError) {
+      auth = getAuth(app);
     }
-
-    const auth = getAuth(app);
     let db;
     try {
       db = initializeFirestore(app, {
@@ -1193,6 +1241,51 @@
       window.__toastTimer = setTimeout(() => {
         el.style.display = "none";
       }, 2600);
+    }
+
+    function expenseCategoryStorageKey() {
+      return `amarHisabExpenseCategories:${currentUser?.uid || "guest"}`;
+    }
+
+    function getSavedExpenseCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(expenseCategoryStorageKey()) || "[]");
+        return Array.isArray(saved) ? saved.filter((x) => typeof x === "string" && x.trim()) : [];
+      } catch (_) { return []; }
+    }
+
+    function refreshExpenseCategorySuggestions() {
+      const input = document.getElementById("txCategoryInput");
+      const list = document.getElementById("expenseCategorySuggestions");
+      if (!input || !list) return;
+      const fromHistory = transactions
+        .filter((tx) => tx.type === "expense" && tx.category && !["ঋণ প্রদান", "ঋণ পরিশোধ", "ঋণ গ্রহণ"].includes(tx.category))
+        .map((tx) => String(tx.category).trim());
+      const categories = [...new Set([...getSavedExpenseCategories(), ...fromHistory])]
+        .filter(Boolean).sort((a, b) => a.localeCompare(b, "bn"));
+      const typed = input.value.trim().toLocaleLowerCase();
+      list.replaceChildren();
+      categories
+        .filter((category) => !typed || category.toLocaleLowerCase().includes(typed))
+        .slice(0, 30)
+        .forEach((category) => {
+          const option = document.createElement("option");
+          option.value = category;
+          list.appendChild(option);
+        });
+    }
+
+    window.refreshExpenseCategorySuggestions = refreshExpenseCategorySuggestions;
+
+    function rememberExpenseCategory(category) {
+      const clean = String(category || "").trim();
+      if (!clean) return;
+      const categories = getSavedExpenseCategories();
+      if (!categories.some((item) => item.toLocaleLowerCase() === clean.toLocaleLowerCase())) {
+        categories.push(clean);
+        localStorage.setItem(expenseCategoryStorageKey(), JSON.stringify(categories.slice(-200)));
+      }
+      refreshExpenseCategorySuggestions();
     }
 
     function fmt(num) {
@@ -1353,6 +1446,7 @@
       const txQuery = query(collection(db, "users", uid, "transactions"), orderBy("date", "desc"));
       unsubTx = onSnapshot(txQuery, (snap) => {
         transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        refreshExpenseCategorySuggestions();
         renderAll();
       });
 
@@ -1600,6 +1694,7 @@
 
       if (action === "expense") {
         const cat = document.getElementById("txCategoryInput").value.trim() || "সাধারণ খরচ";
+        rememberExpenseCategory(cat);
         await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
           mainBalance: Number(profile.mainBalance || 0) - amt
         });
@@ -1726,14 +1821,21 @@
     }
 
     function isPersonLinkedTx(tx) {
-      return tx.type === "borrow" || tx.type === "repayment" ||
+      return tx.type === "borrow" || tx.type === "repayment" || tx.type === "person_adjustment" ||
         (tx.type === "expense" && (tx.category === "ঋণ প্রদান" || tx.title?.startsWith("ঋণ প্রদান -")));
     }
 
     function txMainImpact(tx) {
-      if (Number.isFinite(Number(tx.impactOnMain))) return Number(tx.impactOnMain);
-      if (tx.type === "borrow") return Number(tx.amount || 0);
-      if (tx.type === "repayment" || (tx.type === "expense" && isPersonLinkedTx(tx))) return -Number(tx.amount || 0);
+      if (tx.impactOnMain !== undefined && tx.impactOnMain !== null && Number.isFinite(Number(tx.impactOnMain))) {
+        return Number(tx.impactOnMain);
+      }
+      const amount = Number(tx.amount || 0);
+      if (tx.type === "borrow") return amount;
+      if (tx.type === "expense" || tx.type === "repayment") return -amount;
+      if (tx.type === "salary") {
+        if (tx.spendableAdded !== undefined) return Number(tx.spendableAdded || 0);
+        return amount - Number(tx.savingsAdded || 0) - Number(tx.charityAdded || 0);
+      }
       return 0;
     }
 
@@ -1768,22 +1870,19 @@
       }
 
       const person = getLinkedPersonForTx(tx);
-      if (!person) {
-        showToast("এই লেনদেনের ব্যক্তিকে খুঁজে পাওয়া যায়নি; হিসাব পরিবর্তন করা হয়নি");
-        return;
-      }
       const oldAmount = Number(tx.amount || 0);
       const delta = nextAmount - oldAmount;
-      const mainDelta = (tx.type === "borrow" ? 1 : -1) * delta;
+      const mainPerUnit = oldAmount ? (txMainImpact(tx) / oldAmount) : (tx.type === "borrow" ? 1 : -1);
+      const mainDelta = mainPerUnit * delta;
       const personDelta = txPersonDirection(tx) * delta;
       const batch = writeBatch(db);
       batch.update(doc(db, "users", currentUser.uid, "meta", "profile"), { mainBalance: increment(mainDelta) });
-      batch.update(doc(db, "users", currentUser.uid, "people", person.id), { netBalance: increment(personDelta) });
+      if (person) batch.update(doc(db, "users", currentUser.uid, "people", person.id), { netBalance: increment(personDelta) });
       batch.update(doc(db, "users", currentUser.uid, "transactions", id), {
         amount: nextAmount,
         date,
         note,
-        personId: person.id,
+        ...(person ? { personId: person.id, personName: person.name } : {}),
         personBalanceImpact: txPersonDirection(tx),
         impactOnMain: txMainImpact(tx) + mainDelta
       });
@@ -1795,27 +1894,112 @@
     window.deleteTx = async (id) => {
       if (!requireLogin()) return;
       const tx = transactions.find((item) => item.id === id);
-      if (!tx) return;
-      if (isPersonLinkedTx(tx)) {
-        const person = getLinkedPersonForTx(tx);
-        if (!person) {
-          showToast("ব্যক্তির রেকর্ড পাওয়া যায়নি; নিরাপত্তার জন্য এন্ট্রি মুছিনি");
-          return;
-        }
-        if (!confirm("এই লেনদেন মুছে ফেললে মূল ব্যালেন্স ও ব্যক্তির দেনা-পাওনা আগের অবস্থায় ফিরে যাবে। মুছবেন?")) return;
-        const amount = Number(tx.amount || 0);
-        const batch = writeBatch(db);
-        batch.update(doc(db, "users", currentUser.uid, "meta", "profile"), { mainBalance: increment(-txMainImpact(tx)) });
-        batch.update(doc(db, "users", currentUser.uid, "people", person.id), { netBalance: increment(-txPersonDirection(tx) * amount) });
-        batch.delete(doc(db, "users", currentUser.uid, "transactions", id));
-        await batch.commit();
-        showToast("লেনদেন মুছে ব্যালেন্স ও দেনা-পাওনা ঠিক করা হয়েছে");
+      if (!tx) {
+        showToast("লেনদেনটি পাওয়া যায়নি; তালিকা রিফ্রেশ করে আবার চেষ্টা করুন");
         return;
       }
-      if (!confirm("এই হিসাবের এন্ট্রি মুছে ফেলবেন?")) return;
-      await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
-      showToast("এন্ট্রি মুছে ফেলা হয়েছে");
+
+      const linked = isPersonLinkedTx(tx);
+      const person = linked ? getLinkedPersonForTx(tx) : null;
+      const personWasRemoved = linked && !person;
+      const prompt = linked
+        ? "এই লেনদেন ডিলিট করলে মেইন ব্যালেন্স আগের অবস্থায় ফিরবে" +
+          (person ? " এবং ব্যক্তির দেনা-পাওনাও সংশোধন হবে।" : "। ব্যক্তির রেকর্ড নেই, তাই শুধু মেইন ব্যালেন্স সংশোধন হবে।") +
+          " ডিলিট করবেন?"
+        : "এই লেনদেন ডিলিট করলে এর প্রভাব মেইন ব্যালেন্স, সেভিংস ও দানের হিসাব থেকেও ফিরিয়ে নেওয়া হবে। ডিলিট করবেন?";
+      if (!confirm(prompt)) return;
+
+      const batch = writeBatch(db);
+      const profileRef = doc(db, "users", currentUser.uid, "meta", "profile");
+      const mainImpact = txMainImpact(tx);
+      const profileReversal = { mainBalance: increment(-mainImpact) };
+      const savingsAdded = Number(tx.savingsAdded || 0);
+      const charityAdded = Number(tx.charityAdded || 0);
+      if (savingsAdded) profileReversal.savingsBalance = increment(-savingsAdded);
+      if (charityAdded) profileReversal.charityBalance = increment(-charityAdded);
+      batch.update(profileRef, profileReversal);
+
+      // A deleted/missing person must not block removal of their old transaction.
+      if (linked && person) {
+        batch.update(doc(db, "users", currentUser.uid, "people", person.id), {
+          netBalance: increment(-txPersonDirection(tx) * Number(tx.amount || 0))
+        });
+      }
+      batch.delete(doc(db, "users", currentUser.uid, "transactions", id));
+
+      try {
+        await batch.commit();
+        showToast(personWasRemoved
+          ? "লেনদেন ডিলিট হয়েছে; মেইন ব্যালেন্স সংশোধন হয়েছে (ব্যক্তির রেকর্ড আগে থেকেই ছিল না)"
+          : "লেনদেন ডিলিট হয়েছে; সংশ্লিষ্ট সব ব্যালেন্স সংশোধন হয়েছে");
+      } catch (err) {
+        console.error("Transaction delete failed:", err);
+        showToast("ডিলিট করা যায়নি: " + (err?.message || "আবার চেষ্টা করুন"));
+      }
     };
+
+    window.openEditPerson = (id) => {
+      if (!requireLogin()) return;
+      const person = people.find((p) => p.id === id);
+      if (!person) return;
+      document.getElementById("editPersonId").value = id;
+      document.getElementById("editPersonName").value = person.name || "";
+      document.getElementById("editPersonPhone").value = person.phone || "";
+      openModal("editPersonModal");
+    };
+
+    document.getElementById("editPersonForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireLogin()) return;
+      const id = document.getElementById("editPersonId").value;
+      const name = document.getElementById("editPersonName").value.trim();
+      const phone = document.getElementById("editPersonPhone").value.trim();
+      if (!name) return showToast("ব্যক্তির নাম লিখুন");
+      await updateDoc(doc(db, "users", currentUser.uid, "people", id), { name, phone });
+      closeModal("editPersonModal");
+      showToast("ব্যক্তির তথ্য আপডেট হয়েছে");
+    });
+
+    window.openAdjustPerson = (id) => {
+      if (!requireLogin()) return;
+      const person = people.find((p) => p.id === id);
+      if (!person) return;
+      const nb = Number(person.netBalance || 0);
+      document.getElementById("adjustPersonId").value = id;
+      document.getElementById("adjustPersonCurrent").textContent = nb > 0 ? `বর্তমানে আপনি পাবেন: ${fmt(nb)}` : nb < 0 ? `বর্তমানে আপনি দেবেন: ${fmt(Math.abs(nb))}` : "বর্তমানে হিসাব সমান (0)";
+      document.getElementById("adjustPersonDirection").value = "1";
+      document.getElementById("adjustPersonAmount").value = "";
+      document.getElementById("adjustPersonDate").value = todayISO();
+      document.getElementById("adjustPersonNote").value = "";
+      openModal("adjustPersonModal");
+    };
+
+    document.getElementById("adjustPersonForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireLogin()) return;
+      const id = document.getElementById("adjustPersonId").value;
+      const person = people.find((p) => p.id === id);
+      const amount = Number(document.getElementById("adjustPersonAmount").value);
+      const direction = Number(document.getElementById("adjustPersonDirection").value);
+      const date = document.getElementById("adjustPersonDate").value;
+      const note = document.getElementById("adjustPersonNote").value.trim();
+      if (!person || !(amount > 0) || !date || ![1, -1].includes(direction)) return showToast("সঠিক তথ্য দিন");
+      const personDelta = direction * amount;
+      const mainDelta = -personDelta;
+      const txRef = doc(collection(db, "users", currentUser.uid, "transactions"));
+      const batch = writeBatch(db);
+      batch.update(doc(db, "users", currentUser.uid, "meta", "profile"), { mainBalance: increment(mainDelta) });
+      batch.update(doc(db, "users", currentUser.uid, "people", id), { netBalance: increment(personDelta) });
+      batch.set(txRef, {
+        type: "person_adjustment", category: "দেনা-পাওনা সংশোধন",
+        title: `ব্যালেন্স সংশোধন - ${person.name}`, amount, date, note,
+        personId: id, personName: person.name,
+        personBalanceImpact: direction, impactOnMain: mainDelta
+      });
+      await batch.commit();
+      closeModal("adjustPersonModal");
+      showToast("ব্যক্তির হিসাব ও মূল ব্যালেন্স সংশোধন হয়েছে");
+    });
 
     window.deletePerson = async (id) => {
       if (!requireLogin()) return;
@@ -1828,6 +2012,61 @@
       if (!confirm(`${person.name} নামটি তালিকা থেকে মুছে ফেলবেন? পুরোনো লেনদেনের হিস্টোরি থাকবে।`)) return;
       await deleteDoc(doc(db, "users", currentUser.uid, "people", id));
       showToast("ব্যক্তির নাম তালিকা থেকে মুছে ফেলা হয়েছে; পুরোনো হিস্টোরি অক্ষত আছে");
+    };
+
+    window.confirmClearAllData = async () => {
+      if (!requireLogin()) return;
+      if (!navigator.onLine) {
+        showToast("সব হিসাব নিরাপদে মুছতে ইন্টারনেট সংযোগ চালু করুন");
+        return;
+      }
+      const firstConfirm = confirm("আপনি কি নিশ্চিত? আপনার সব লেনদেন, ব্যক্তির তালিকা, ব্যালেন্স এবং সংরক্ষিত খরচের ক্যাটাগরি স্থায়ীভাবে মুছে যাবে। লগইন অ্যাকাউন্ট ও সেটিংস থাকবে।");
+      if (!firstConfirm) return;
+      const confirmationText = prompt("নিশ্চিত করতে CLEAR লিখুন। এই কাজটি আর Undo করা যাবে না।");
+      if (confirmationText !== "CLEAR") {
+        showToast("ক্লিয়ার করার অনুরোধ বাতিল হয়েছে");
+        return;
+      }
+
+      const button = document.querySelector('#view-settings button[onclick="confirmClearAllData()"]');
+      if (button) { button.disabled = true; button.textContent = "ক্লিয়ার হচ্ছে..."; }
+      try {
+        const uid = currentUser.uid;
+        const txCol = collection(db, "users", uid, "transactions");
+        const peopleCol = collection(db, "users", uid, "people");
+        // Read from the server so an incomplete offline cache can never cause a partial wipe.
+        const [txSnap, peopleSnap] = await Promise.all([
+          getDocsFromServer(txCol),
+          getDocsFromServer(peopleCol)
+        ]);
+        const refs = [
+          ...txSnap.docs.map((item) => item.ref),
+          ...peopleSnap.docs.map((item) => item.ref)
+        ];
+        // Firestore batches are limited to 500 writes; use a safety margin.
+        for (let i = 0; i < refs.length; i += 450) {
+          const batch = writeBatch(db);
+          refs.slice(i, i + 450).forEach((ref) => batch.delete(ref));
+          await batch.commit();
+        }
+        await setDoc(doc(db, "users", uid, "meta", "profile"), {
+          mainBalance: 0,
+          savingsBalance: 0,
+          charityBalance: 0
+        }, { merge: true });
+        try { localStorage.removeItem(`amarHisabExpenseCategories:${uid}`); } catch (_) {}
+        transactions = [];
+        people = [];
+        profile = { ...profile, mainBalance: 0, savingsBalance: 0, charityBalance: 0 };
+        renderAll();
+        showToast("সব হিসাব ক্লিয়ার হয়েছে। নতুন করে শুরু করতে পারবেন।");
+        switchNav("home");
+      } catch (error) {
+        console.error("Clear all data failed:", error);
+        showToast("ক্লিয়ার করা যায়নি: " + (error?.message || "আবার চেষ্টা করুন"));
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "সব হিসাব ক্লিয়ার করুন"; }
+      }
     };
 
     function renderAll() {
@@ -1957,9 +2196,11 @@
                 ${p.phone ? `<p class="item-sub">☎ ${p.phone}</p>` : ""}
                 <p class="item-sub ${colorClass}">${statusText}</p>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;flex-shrink:0;max-width:48%;">
                 <span class="amount-pill ${colorClass}">${fmt(Math.abs(nb))}</span>
-                ${Math.abs(nb) <= 0.000001 ? `<button type="button" class="icon-btn" style="padding:4px 7px;" onclick="deletePerson('${p.id}')" aria-label="ব্যক্তি ডিলিট">🗑</button>` : ""}
+                <button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);" onclick="openAdjustPerson('${p.id}')">ব্যালেন্স ±</button>
+                <button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);" onclick="openEditPerson('${p.id}')">নাম এডিট</button>
+                ${Math.abs(nb) <= 0.000001 ? `<button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--danger);" onclick="deletePerson('${p.id}')">ডিলিট</button>` : ""}
               </div>
             </div>
           `;
