@@ -38,8 +38,9 @@
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+      max-width: 100%;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -48,78 +49,103 @@
       font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      overflow-x: hidden;
     }
 
     .app-shell {
+      width: 100%;
       max-width: 480px;
       min-height: 100vh;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
       padding-bottom: 88px;
+      overflow-x: hidden;
     }
 
     .topbar {
       background: var(--surface);
-      padding: 14px 18px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 20;
+      width: 100%;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
       object-fit: contain;
       display: block;
     }
 
-    .topbar .brand-title { display: none; }
-    .topbar .brand-logo { width: 142px; height: 36px; flex: 0 0 142px; }
-    .topbar .brand { gap: 7px; min-width: 0; }
-    .topbar .brand-sub { font-size: 10px; overflow-wrap: anywhere; }
-    .lang-toggle { min-width: 48px; font-weight: 700; }
-    @media (max-width: 390px) {
-      .topbar { padding: 10px 10px; gap: 6px; }
-      .topbar .brand-logo { width: 112px; height: 32px; flex-basis: 112px; }
-      .topbar .brand-sub { display: none; }
-      .topbar .icon-btn { padding: 7px 8px; }
+    .topbar .brand-title { display: none !important; }
+    .topbar .user-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex: 1 1 auto;
     }
-
-    .brand-title {
+    .topbar .user-name {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.2;
       font-weight: 700;
-      font-size: 17px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar .brand-sub {
       margin: 0;
+      font-size: 11px;
+      line-height: 1.25;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0;
+    .lang-toggle {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 34px;
+      font-weight: 700;
+      flex: 0 0 auto;
     }
+
+    #signupNameGroup { display: none; }
 
     .icon-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       border-radius: 10px;
-      padding: 7px 11px;
+      padding: 6px 10px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover {
@@ -127,8 +153,9 @@
     }
 
     .view {
-      padding: 16px;
+      padding: 14px;
       display: none;
+      width: 100%;
     }
 
     .view.active {
@@ -136,12 +163,13 @@
     }
 
     .card {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hero-card {
@@ -151,66 +179,129 @@
     }
 
     .hero-label {
-      font-size: 13px;
-      opacity: 0.85;
+      font-size: 12.5px;
+      opacity: 0.9;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-balance {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 700;
       letter-spacing: -0.5px;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       background: rgba(255, 255, 255, 0.12);
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 12px;
-      font-size: 12.5px;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    .hero-meta > div {
+      min-width: 0;
     }
 
     .hero-meta span {
       display: block;
-      opacity: 0.8;
-      font-size: 11.5px;
+      opacity: 0.85;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-meta strong {
-      font-size: 14px;
+      display: block;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      width: 100%;
     }
 
     .mini-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px;
+      padding: 13px 14px;
+      min-width: 0;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .mini-card.full-span {
+      grid-column: 1 / -1;
+      width: 100%;
     }
 
     .mini-label {
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mini-label > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .mini-plus-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      width: 26px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mini-plus-btn:hover {
+      background: #e2e8f0;
     }
 
     .mini-val {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .text-success { color: var(--success); }
@@ -218,60 +309,30 @@
     .text-primary { color: var(--primary); }
     .text-accent { color: var(--accent); }
 
-    .actions-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .action-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 8px;
-      text-align: center;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--text);
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-
-    .action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .action-btn .emoji {
-      font-size: 20px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .action-btn .label {
-      font-size: 12.5px;
-      font-weight: 600;
-      display: block;
-    }
-
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 11px;
+      width: 100%;
     }
 
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
+      max-width: 100%;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 11px;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       background: var(--surface);
       color: var(--text);
     }
@@ -283,13 +344,17 @@
 
     .btn {
       width: 100%;
-      padding: 12px 16px;
+      max-width: 100%;
+      padding: 11px 14px;
       border: none;
       border-radius: 12px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-primary {
@@ -303,7 +368,7 @@
 
     .btn-sm {
       padding: 6px 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       width: auto;
       border-radius: 9px;
     }
@@ -312,9 +377,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
+      padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .list-item > div:first-child {
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .list-item:last-child {
@@ -323,30 +394,36 @@
 
     .item-title {
       font-weight: 600;
-      font-size: 14.5px;
+      font-size: 14px;
       margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin: 2px 0 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .amount-pill {
       font-weight: 700;
-      font-size: 14.5px;
+      font-size: 14px;
       white-space: nowrap;
       font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      flex-shrink: 0;
     }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      margin-left: 6px;
+      margin-left: 5px;
+      white-space: nowrap;
     }
 
     .badge-expense { background: var(--danger-soft); color: var(--danger); }
@@ -363,14 +440,15 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
       z-index: 20;
     }
 
     .nav-item {
       border: none;
       background: transparent;
-      padding: 10px 4px;
+      padding: 9px 2px;
       font-family: inherit;
       color: var(--muted);
       cursor: pointer;
@@ -378,13 +456,21 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
+      min-width: 0;
+    }
+
+    .nav-item span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .nav-item.active { color: var(--primary); }
     .nav-add { color:#fff; font-size:11px; padding:0; transform:translateY(-13px); }
-    .nav-add span:first-child { width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--accent));font-size:32px;line-height:1;box-shadow:0 5px 16px rgba(15,118,110,.28);border:4px solid var(--bg); }
+    .nav-add span:first-child { width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--accent));font-size:30px;line-height:1;box-shadow:0 5px 16px rgba(15,118,110,.28);border:4px solid var(--bg); }
     .nav-add span:last-child { color:var(--primary-dark);font-size:10px;margin-top:-3px; }
 
     .modal-backdrop {
@@ -395,6 +481,7 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
+      width: 100%;
     }
 
     .modal-backdrop.open {
@@ -406,7 +493,7 @@
       max-width: 480px;
       background: var(--surface);
       border-radius: 22px 22px 0 0;
-      padding: 20px 18px 28px;
+      padding: 18px 16px 26px;
       max-height: 88vh;
       overflow-y: auto;
     }
@@ -415,51 +502,69 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .modal-head h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .preview-box {
       background: var(--surface-2);
       border: 1px dashed var(--border);
       border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
+      padding: 11px;
+      font-size: 12.5px;
       margin-bottom: 12px;
+      width: 100%;
     }
 
     .empty-state {
       text-align: center;
-      padding: 24px 12px;
+      padding: 20px 10px;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .auth-box {
+      width: calc(100% - 24px);
       max-width: 420px;
-      margin: 36px auto;
-      padding: 20px;
+      margin: 28px auto;
+      padding: 18px;
+    }
+
+    .auth-logo {
+      display: block;
+      width: min(230px, 80%);
+      height: auto;
+      max-height: 100px;
+      object-fit: contain;
     }
 
     .tabs-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 14px;
+      width: 100%;
     }
 
     .tab-pill {
-      padding: 9px;
+      padding: 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       font-family: inherit;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tab-pill.active {
@@ -470,50 +575,55 @@
 
     .toast {
       position: fixed;
-      top: 70px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
       color: #fff;
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       z-index: 100;
       display: none;
+      max-width: calc(100% - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-  
-    /* Final navbar and brand refinements */
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .topbar .brand { display:flex; align-items:center; gap:9px; flex:1 1 auto; min-width:0; }
-    .topbar .brand-title { display:none !important; }
-    .topbar .brand-logo { width:48px !important; height:48px !important; flex:0 0 48px !important; object-fit:contain; }
-    .topbar .brand-sub { display:block; font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
-    .topbar .user-info { min-width:0; display:flex; flex-direction:column; gap:2px; }
-    .topbar .user-name { margin:0; font-size:14px; line-height:1.25; font-weight:700; color:var(--text); overflow-wrap:anywhere; }
-    .topbar .brand-sub { margin:0; font-size:11px; line-height:1.3; color:var(--muted); overflow-wrap:anywhere; }
-    #signupNameGroup { display:none; }
-    .topbar .lang-toggle { display:inline-flex !important; align-items:center; justify-content:center; min-width:58px; min-height:42px; flex:0 0 auto; }
-    .auth-box .brand { justify-content:center; gap:12px; }
-    .auth-box .brand-logo { width:64px; height:64px; flex:0 0 64px; }
-    .auth-box .lang-toggle { min-width:58px; min-height:42px; }
-    @media (max-width:390px) {
-      .topbar { padding:10px 10px; gap:7px; }
-      .topbar .brand-logo { width:44px !important; height:44px !important; flex-basis:44px !important; }
-      .topbar .brand-sub { font-size:10px; }
-      .topbar .icon-btn { padding:8px 9px; }
+
+    .profile-edit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
     }
-</style>
+
+    .profile-edit-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    @media (max-width: 390px) {
+      .topbar { padding: 10px; gap: 6px; }
+      .brand-logo { width: 38px; height: 38px; flex: 0 0 38px; }
+      .topbar .user-name { font-size: 13px; }
+      .topbar .brand-sub { font-size: 10px; }
+      .topbar .icon-btn { padding: 6px 8px; font-size: 11.5px; }
+      .mini-val { font-size: 17px; }
+      .mini-label { font-size: 12px; }
+    }
+  </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
   <!-- AUTH SCREEN -->
-  <div id="authScreen" class="auth-box card">
-    <div class="brand" style="justify-content:center; margin-bottom:14px;">
-      <img class="brand-logo" src="./assets/amar-hisab-icon.svg" alt="Amar Hisab লোগো" />
+  <div id="authScreen" class="auth-box card" hidden style="display:none;">
+    <div class="brand" style="justify-content:center; margin-bottom:12px;">
+      <img class="auth-logo" src="./assets/amar-hisab-logo.svg" alt="Amar Hisab লোগো" />
     </div>
 
-    <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px;">
+    <div style="display:flex;justify-content:flex-end;margin:-2px 0 10px;">
       <button type="button" class="icon-btn lang-toggle" onclick="toggleAppLanguage()">EN</button>
     </div>
 
@@ -522,6 +632,7 @@
       <button type="button" id="tabSignup" class="tab-pill" onclick="switchAuthTab('signup')">নতুন অ্যাকাউন্ট</button>
     </div>
 
+    <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="closeLogin()">হোমে ফিরে যান</button>
     <form id="authForm">
       <div class="form-group" id="signupNameGroup">
         <label>আপনার নাম</label>
@@ -540,7 +651,7 @@
   </div>
 
   <!-- MAIN APP -->
-  <div id="appShell" class="app-shell" style="display:none;">
+  <div id="appShell" class="app-shell" style="display:block;">
     <header class="topbar">
       <div class="brand">
         <img class="brand-logo" src="./assets/amar-hisab-icon.svg" alt="Amar Hisab লোগো" />
@@ -550,21 +661,22 @@
         </div>
       </div>
       <button type="button" class="icon-btn lang-toggle" onclick="toggleAppLanguage()" aria-label="ভাষা পরিবর্তন">EN</button>
-      <button type="button" class="icon-btn" onclick="logoutUser()">লগআউট</button>
+      <button type="button" id="headerLoginBtn" class="icon-btn" onclick="openLogin()">লগইন</button>
+      <button type="button" id="headerLogoutBtn" class="icon-btn" onclick="logoutUser()" style="display:none;">লগআউট</button>
     </header>
 
     <!-- 1. HOME / DASHBOARD -->
     <section id="view-home" class="view active">
       <div id="onboardingBanner" class="card" style="border-color: var(--primary); background: #f0fdfa; display:none;">
-        <h3 style="margin:0 0 6px; font-size:16px;">স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন</h3>
-        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">
-          কোনো পূর্বনির্ধারিত টাকা বা ডেটা নেই। আপনার দেশ/কারেন্সি, মাসিক সেলারি ও সেভিংস/দান নিয়ম ঠিক করে শুরু করুন।
+        <h3 style="margin:0 0 6px; font-size:15.5px;">স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন</h3>
+        <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
+          আপনার দেশ/কারেন্সি, মাসিক সেলারি ও সেভিংস/দান নিয়ম ঠিক করে শুরু করুন।
         </p>
         <button type="button" class="btn btn-primary" onclick="openSettingsTab()">প্রথম সেটআপ সম্পূর্ণ করুন</button>
       </div>
 
       <div class="card hero-card">
-        <div class="hero-label">বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)</div>
+        <div class="hero-label">বর্তমান মূল ব্যালেন্স</div>
         <h1 class="hero-balance" id="mainBalanceText">0.00</h1>
         <div class="hero-meta">
           <div>
@@ -572,40 +684,41 @@
             <strong id="salaryInfoText">সেট করা হয়নি</strong>
           </div>
           <div>
-            <span>আপনি দেনা (ঋণ নিয়েছেন)</span>
+            <span>আপনি দেনা</span>
             <strong id="totalOwedByMeText">0.00</strong>
           </div>
           <div>
-            <span>আপনি পাবেন (ঋণ দিয়েছেন)</span>
+            <span>আপনি পাবেন</span>
             <strong id="totalOwedToMeText">0.00</strong>
           </div>
         </div>
       </div>
 
+      <!-- প্রথম বক্স (মোট খরচ) ১০০% উইডথে, এবং নিচের ২টি বক্স ১ লাইনে -->
       <div class="grid-2">
-        <div class="mini-card">
-          <div class="mini-label">
-            <span>মোট সেভিংস ফান্ড</span>
-            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('savings')">ব্যবহার</button>
-          </div>
-          <div class="mini-val text-success" id="savingsBalanceText">0.00</div>
+        <div class="mini-card full-span">
+          <div class="mini-label"><span>মোট খরচ</span></div>
+          <div class="mini-val text-danger" id="totalExpensesText">0.00</div>
         </div>
         <div class="mini-card">
           <div class="mini-label">
-            <span>মোট দান ফান্ড</span>
-            <button type="button" class="icon-btn" style="padding:3px 7px; font-size:11px;" onclick="openFundUseModal('charity')">দান করুন</button>
+            <span>মোট দান</span>
+            <button type="button" class="mini-plus-btn" onclick="openFundAddModal('charity')" title="দান যোগ করুন">+</button>
           </div>
           <div class="mini-val text-accent" id="charityBalanceText">0.00</div>
         </div>
         <div class="mini-card">
-          <div class="mini-label"><span>মোট খরচ</span></div>
-          <div class="mini-val text-danger" id="totalExpensesText">0.00</div>
+          <div class="mini-label">
+            <span>মোট সেভিংস</span>
+            <button type="button" class="mini-plus-btn" onclick="openFundAddModal('savings')" title="সেভিংস যোগ করুন">+</button>
+          </div>
+          <div class="mini-val text-success" id="savingsBalanceText">0.00</div>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:15.5px;">সাম্প্রতিক লেনদেন</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+          <h3 style="margin:0; font-size:15px;">সাম্প্রতিক লেনদেন</h3>
           <button type="button" class="icon-btn" onclick="switchNav('history')">সব দেখুন</button>
         </div>
         <div id="recentTxList"></div>
@@ -615,7 +728,7 @@
     <!-- 2. HISTORY VIEW -->
     <section id="view-history" class="view">
       <div class="card">
-        <h3 style="margin:0 0 10px; font-size:16px;">লেনদেন হিস্টোরি</h3>
+        <h3 style="margin:0 0 10px; font-size:15.5px;">লেনদেন হিস্টোরি</h3>
         <div class="form-group">
           <label>সময় অনুযায়ী দেখুন</label>
           <select id="historyRangeMode" onchange="updateHistoryRangeUI(); renderHistory();">
@@ -671,9 +784,9 @@
     <!-- 3. PEOPLE / DEBTS VIEW -->
     <section id="view-people" class="view">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div>
-            <h3 style="margin:0; font-size:16px;">দেনা-পাওনা ও ব্যক্তি তালিকা</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <div style="min-width:0;">
+            <h3 style="margin:0; font-size:15.5px;">দেনা-পাওনা ও ব্যক্তি তালিকা</h3>
             <p class="item-sub">নেট ব্যালেন্স অটো আপডেট হয়</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" onclick="openModal('personModal')">+ ব্যক্তি যোগ</button>
@@ -685,7 +798,18 @@
     <!-- 4. SETTINGS & ALLOCATION RULES VIEW -->
     <section id="view-settings" class="view">
       <div class="card">
-        <h3 style="margin:0 0 12px; font-size:16px;">কারেন্সি ও সেলারি সেটিংস</h3>
+        <h3 style="margin:0 0 10px; font-size:15.5px;">ব্যক্তিগত প্রোফাইল</h3>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>আপনার নাম (ইমেইলের ওপরে দেখাবে)</label>
+          <div class="profile-edit-row">
+            <input type="text" id="profileNameInput" maxlength="60" placeholder="আপনার নাম লিখুন বা এডিট করুন" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveUserName()">নাম সেভ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:15.5px;">কারেন্সি ও সেলারি সেটিংস</h3>
         <form id="settingsForm">
           <div class="form-group">
             <label>দেশ ও কারেন্সি</label>
@@ -707,19 +831,19 @@
 
           <div class="grid-2" style="margin-bottom:0;">
             <div class="form-group">
-              <label>আপনার সেলারি (ইচ্ছামতো)</label>
-              <input type="number" step="any" min="0" id="defaultSalaryInput" placeholder="যেমন: 1500 বা 50000" />
+              <label>আপনার সেলারি</label>
+              <input type="number" step="any" min="0" id="defaultSalaryInput" placeholder="যেমন: 1800 বা 50000" />
             </div>
             <div class="form-group">
-              <label>মাসের কোন তারিখে পান?</label>
-              <input type="number" min="1" max="31" id="salaryDayInput" placeholder="যেমন: 1 বা 25" />
+              <label>মাসের কোন তারিখ</label>
+              <input type="number" min="1" max="31" id="salaryDayInput" placeholder="যেমন: 15 বা 1" />
             </div>
           </div>
 
-          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-          <h4 style="margin:0 0 8px; font-size:15px;">সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)</h4>
-          <p class="item-sub" style="margin-bottom:12px;">
-            সেলারি এড করার সাথে সাথে এই নিয়ম অনুযায়ী টাকা আলাদা হয়ে সেভিংস ও দানে জমা হবে।
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+          <h4 style="margin:0 0 6px; font-size:14.5px;">সেলারি অটো-অ্যালোকেশন</h4>
+          <p class="item-sub" style="margin-bottom:10px;">
+            সেলারি এড করার সাথে সাথে এই নিয়ম অনুযায়ী টাকা সেভিংস ও দানে জমা হবে।
           </p>
 
           <div class="grid-2" style="margin-bottom:0;">
@@ -728,46 +852,46 @@
               <select id="savingsMode">
                 <option value="none">কোনো অটো সেভিংস নেই</option>
                 <option value="percent">শতাংশ (%) প্রতি সেলারিতে</option>
-                <option value="fixed">নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে</option>
+                <option value="fixed">নির্দিষ্ট পরিমাণ প্রতি সেলারিতে</option>
               </select>
             </div>
             <div class="form-group">
-              <label>সেভিংস মান (% বা অ্যামাউন্ট)</label>
+              <label>সেভিংস মান</label>
               <input type="number" step="any" min="0" id="savingsValue" placeholder="যেমন: 20 বা 200" />
             </div>
           </div>
 
           <div class="form-group">
-            <label>সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)</label>
-            <input type="text" id="savingsGoalName" placeholder="যেমন: জরুরি সঞ্চয় / ভবিষ্যৎ ফান্ড" />
+            <label>সেভিংসের লক্ষ্য নাম</label>
+            <input type="text" id="savingsGoalName" placeholder="যেমন: জরুরি সঞ্চয়" />
           </div>
 
           <div class="grid-2" style="margin-bottom:0;">
             <div class="form-group">
-              <label>দান/সদকা ধরন</label>
+              <label>দান ধরন</label>
               <select id="charityMode">
                 <option value="none">কোনো অটো দান নেই</option>
-                <option value="fixed">নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে</option>
+                <option value="fixed">নির্দিষ্ট পরিমাণ প্রতি সেলারিতে</option>
                 <option value="percent">শতাংশ (%) প্রতি সেলারিতে</option>
               </select>
             </div>
             <div class="form-group">
-              <label>দান মান (অ্যামাউন্ট বা %)</label>
+              <label>দান মান</label>
               <input type="number" step="any" min="0" id="charityValue" placeholder="যেমন: 100 বা 2.5" />
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">সেটিংস সংরক্ষণ করুন</button>
+          <button type="submit" class="btn btn-primary" style="margin-top:6px;">সেটিংস সংরক্ষণ করুন</button>
         </form>
       </div>
     </section>
 
     <!-- BOTTOM NAV -->
-    <nav class="bottom-nav" style="grid-template-columns:repeat(5,1fr); align-items:center;">
+    <nav class="bottom-nav">
       <button type="button" class="nav-item active" data-nav="home" onclick="switchNav('home')"><span>🏠</span><span>হোম</span></button>
       <button type="button" class="nav-item" data-nav="history" onclick="switchNav('history')"><span>📜</span><span>হিস্টোরি</span></button>
       <button type="button" class="nav-item nav-add" aria-label="নতুন হিসাব যোগ করুন" onclick="openModal('quickActionsModal')"><span>＋</span><span>যোগ করুন</span></button>
-      <button type="button" class="nav-item" data-nav="people" onclick="switchNav('people')"><span>👥</span><span>ঋণ ও মানুষ</span></button>
+      <button type="button" class="nav-item" data-nav="people" onclick="switchNav('people')"><span>👥</span><span>মানুষ</span></button>
       <button type="button" class="nav-item" data-nav="settings" onclick="switchNav('settings')"><span>⚙️</span><span>সেটিংস</span></button>
     </nav>
   </div>
@@ -819,15 +943,15 @@
         <div class="form-group">
           <label>লেনদেনের ধরন</label>
           <select id="txActionType" onchange="onTxActionTypeChange()">
-            <option value="expense">সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)</option>
-            <option value="repay">কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)</option>
-            <option value="lend">কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)</option>
+            <option value="expense">সাধারণ খরচ</option>
+            <option value="repay">কারো ঋণ পরিশোধ</option>
+            <option value="lend">কাউকে ঋণ দেওয়া</option>
           </select>
         </div>
 
         <div class="form-group" id="txCategoryGroup">
           <label>খাত / ক্যাটাগরি</label>
-          <input type="text" id="txCategoryInput" placeholder="যেমন: বাড়ির খরচ, রুম ভাড়া, যাতায়াত" />
+          <input type="text" id="txCategoryInput" placeholder="যেমন: বাড়ির খরচ, রুম ভাড়া" />
         </div>
 
         <div class="form-group" id="txPersonGroup" style="display:none;">
@@ -846,7 +970,7 @@
         </div>
 
         <div class="form-group">
-          <label>নোট / কেন খরচ বা দেওয়া হলো</label>
+          <label>নোট / বিবরণ</label>
           <input type="text" id="txNoteInput" placeholder="বিস্তারিত লিখুন" />
         </div>
 
@@ -870,7 +994,7 @@
           <select id="borrowPersonSelect" required></select>
         </div>
         <div class="form-group">
-          <label>টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)</label>
+          <label>টাকার পরিমাণ</label>
           <input type="number" step="any" min="0.01" id="borrowAmountInput" required />
         </div>
         <div class="form-group">
@@ -890,16 +1014,20 @@
   <div id="personModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা</h3>
+        <h3>নতুন ব্যক্তি ও দেনা-পাওনা</h3>
         <button type="button" class="icon-btn" onclick="closeModal('personModal')">✕</button>
       </div>
       <form id="personForm">
         <div class="form-group">
           <label>ব্যক্তির নাম</label>
-          <input type="text" id="personNameInput" required placeholder="যেমন: করিম ভাই / রহিম" />
+          <input type="text" id="personNameInput" required placeholder="যেমন: করিম / রহিম" />
         </div>
         <div class="form-group">
-          <label>পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)</label>
+          <label>মোবাইল নম্বর <span class="item-sub">(ঐচ্ছিক)</span></label>
+          <input type="tel" id="personPhoneInput" inputmode="tel" autocomplete="tel" placeholder="যেমন: 01XXXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>পূর্বের দেনা-পাওনা থাকলে</label>
           <select id="initialDebtRelation">
             <option value="none">এখন কোনো বাকি নেই (0)</option>
             <option value="owe_them">আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)</option>
@@ -915,31 +1043,61 @@
     </div>
   </div>
 
-  <!-- MODAL 5: USE SAVINGS / CHARITY FUND -->
-  <div id="fundUseModal" class="modal-backdrop">
+  <!-- MODAL: EDIT PERSON-LINKED TRANSACTION -->
+  <div id="editPersonTxModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 id="fundUseTitle">ফান্ড ব্যবহার</h3>
-        <button type="button" class="icon-btn" onclick="closeModal('fundUseModal')">✕</button>
+        <h3>লেনদেন এডিট করুন</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('editPersonTxModal')">✕</button>
       </div>
-      <form id="fundUseForm">
-        <input type="hidden" id="fundTypeHidden" />
+      <form id="editPersonTxForm">
+        <input type="hidden" id="editPersonTxId" />
         <div class="form-group">
-          <label>কীভাবে ব্যবহার করতে চান?</label>
-          <select id="fundActionSelect">
-            <option value="direct_spend">সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)</option>
-            <option value="move_to_main">ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন</option>
+          <label>লেনদেন</label>
+          <input type="text" id="editPersonTxTitle" readonly />
+        </div>
+        <div class="form-group">
+          <label>টাকার পরিমাণ</label>
+          <input type="number" step="any" min="0.01" id="editPersonTxAmount" required />
+        </div>
+        <div class="form-group">
+          <label>তারিখ</label>
+          <input type="date" id="editPersonTxDate" required />
+        </div>
+        <div class="form-group">
+          <label>নোট / বিবরণ</label>
+          <input type="text" id="editPersonTxNote" placeholder="বিস্তারিত লিখুন" />
+        </div>
+        <button type="submit" class="btn btn-primary">পরিবর্তন সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ADD TO SAVINGS / CHARITY FUND (+) -->
+  <div id="fundAddModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="fundAddTitle">টাকা যোগ করুন</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('fundAddModal')">✕</button>
+      </div>
+      <form id="fundAddForm">
+        <input type="hidden" id="fundAddTypeHidden" />
+        <div class="form-group">
+          <label>টাকার উৎস</label>
+          <select id="fundAddSourceSelect">
+            <option value="from_main">মূল ব্যালেন্স থেকে স্থানান্তর</option>
+            <option value="direct_add">সরাসরি যুক্ত করুন (মূল ব্যালেন্স অপরিবর্তিত)</option>
           </select>
         </div>
         <div class="form-group">
           <label>টাকার পরিমাণ</label>
-          <input type="number" step="any" min="0.01" id="fundAmountInput" required />
+          <input type="number" step="any" min="0.01" id="fundAddAmountInput" required />
         </div>
         <div class="form-group">
           <label>নোট / বিবরণ</label>
-          <input type="text" id="fundNoteInput" placeholder="যেমন: মাসজিদে দান বা জরুরি খরচ" />
+          <input type="text" id="fundAddNoteInput" placeholder="যেমন: অতিরিক্ত সঞ্চয় বা দান" />
         </div>
-        <button type="submit" class="btn btn-primary">নিশ্চিত করুন</button>
+        <button type="submit" class="btn btn-primary">যোগ করুন</button>
       </form>
     </div>
   </div>
@@ -968,7 +1126,9 @@
       query,
       orderBy,
       onSnapshot,
-      deleteDoc
+      deleteDoc,
+      writeBatch,
+      increment
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -989,8 +1149,6 @@
     }
 
     const auth = getAuth(app);
-    // Persistent IndexedDB cache: reads remain available offline and writes queue
-    // locally, then sync to this signed-in user's Firestore path when online.
     let db;
     try {
       db = initializeFirestore(app, {
@@ -1001,7 +1159,6 @@
       db = getFirestore(app);
     }
 
-
     let currentUser = null;
     let authMode = "login";
     let unsubProfile = null;
@@ -1010,6 +1167,7 @@
 
     let profile = {
       onboarded: false,
+      userName: "",
       currencyCode: "SAR",
       currencySymbol: "﷼",
       defaultSalary: null,
@@ -1048,6 +1206,67 @@
 
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
+    }
+
+    function syncUserNameHeader() {
+      const nameVal = (profile.userName || (currentUser && currentUser.displayName) || (currentUser && currentUser.email ? currentUser.email.split("@")[0] : "") || "ব্যবহারকারী").trim();
+      document.getElementById("userNameDisplay").textContent = nameVal;
+      const nameInput = document.getElementById("profileNameInput");
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = nameVal === "ব্যবহারকারী" ? "" : nameVal;
+      }
+    }
+
+    window.saveUserName = async () => {
+      if (!requireLogin()) return;
+      const nameInput = document.getElementById("profileNameInput");
+      const newName = (nameInput.value || "").trim();
+      if (!newName) {
+        showToast("আপনার নাম লিখুন");
+        return;
+      }
+      profile.userName = newName;
+      syncUserNameHeader();
+      try {
+        await updateProfile(currentUser, { displayName: newName });
+      } catch (_) {}
+      try {
+        await setDoc(doc(db, "users", currentUser.uid, "meta", "profile"), { userName: newName }, { merge: true });
+      } catch (_) {}
+      showToast("নাম সংরক্ষিত হয়েছে");
+    };
+
+    function requireLogin() {
+      if (currentUser) return true;
+      openLogin();
+      showToast("এই কাজটি করতে আগে লগইন করুন");
+      return false;
+    }
+
+    window.openLogin = () => {
+      document.getElementById("appShell").style.display = "none";
+      const authScreen = document.getElementById("authScreen");
+      authScreen.hidden = false;
+      authScreen.style.display = "block";
+      switchAuthTab("login");
+    };
+
+    window.closeLogin = () => {
+      const authScreen = document.getElementById("authScreen");
+      authScreen.hidden = true;
+      authScreen.style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+    };
+
+    function updateAuthHeader(user) {
+      document.getElementById("headerLoginBtn").style.display = user ? "none" : "inline-flex";
+      document.getElementById("headerLogoutBtn").style.display = user ? "inline-flex" : "none";
+      document.getElementById("userNameDisplay").textContent = user
+        ? (user.displayName || (user.email || "").split("@")[0] || "ব্যবহারকারী")
+        : "স্বাগতম";
+      document.getElementById("userEmailSub").textContent = user
+        ? (user.email || "")
+        : "লগইন করলে আপনার হিসাব দেখতে ও পরিবর্তন করতে পারবেন";
     }
 
     window.switchAuthTab = (mode) => {
@@ -1093,19 +1312,29 @@
     };
 
     onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      updateAuthHeader(currentUser);
+      document.getElementById("authScreen").hidden = true;
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+
       if (user) {
-        currentUser = user;
-        document.getElementById("authScreen").style.display = "none";
-        document.getElementById("appShell").style.display = "block";
-        const savedName = user.displayName || (user.email ? user.email.split("@")[0] : "ব্যবহারকারী");
-        document.getElementById("userNameDisplay").textContent = savedName;
-        document.getElementById("userEmailSub").textContent = user.email || "";
         document.getElementById("historyMonthFilter").value = new Date().toISOString().slice(0, 7);
         subscribeUserData(user.uid);
       } else {
-        currentUser = null;
-        document.getElementById("appShell").style.display = "none";
-        document.getElementById("authScreen").style.display = "block";
+        if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+        if (unsubTx) { unsubTx(); unsubTx = null; }
+        if (unsubPeople) { unsubPeople(); unsubPeople = null; }
+        transactions = [];
+        people = [];
+        profile = {
+          onboarded: false, userName: "", currencyCode: "SAR", currencySymbol: "﷼",
+          defaultSalary: null, salaryDay: null, mainBalance: 0, savingsBalance: 0,
+          charityBalance: 0, savingsMode: "none", savingsValue: 0,
+          savingsGoalName: "জরুরি সঞ্চয়", charityMode: "none", charityValue: 0
+        };
+        switchNav("home");
+        renderAll();
       }
     });
 
@@ -1116,8 +1345,7 @@
           await setDoc(profileRef, profile);
         } else {
           profile = { ...profile, ...snap.data() };
-          const nameFromProfile = profile.userName || (currentUser && currentUser.displayName);
-          if (nameFromProfile) document.getElementById("userNameDisplay").textContent = nameFromProfile;
+          syncUserNameHeader();
         }
         renderAll();
       });
@@ -1136,19 +1364,25 @@
     }
 
     window.switchNav = (nav) => {
+      if (nav !== "home" && !requireLogin()) return;
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       document.getElementById(`view-${nav}`).classList.add("active");
       document.querySelectorAll(".nav-item").forEach((b) => {
         b.classList.toggle("active", b.dataset.nav === nav);
       });
+      if (nav === "settings") {
+        populateSettingsForm();
+      }
     };
 
     window.openSettingsTab = () => {
+      if (!requireLogin()) return;
       populateSettingsForm();
       switchNav("settings");
     };
 
     window.openModal = (id) => {
+      if (!requireLogin()) return;
       if (id === "salaryModal") {
         document.getElementById("salaryAmountInput").value = profile.defaultSalary || "";
         document.getElementById("salaryDateInput").value = todayISO();
@@ -1176,16 +1410,18 @@
       document.getElementById(id).classList.remove("open");
     };
 
-    window.openFundUseModal = (type) => {
-      document.getElementById("fundTypeHidden").value = type;
-      document.getElementById("fundUseTitle").textContent =
-        type === "savings" ? "সেভিংস ফান্ড ব্যবহার" : "দান ফান্ড থেকে দান/ব্যবহার";
-      document.getElementById("fundAmountInput").value = "";
-      document.getElementById("fundNoteInput").value = "";
-      document.getElementById("fundUseModal").classList.add("open");
+    window.openFundAddModal = (type) => {
+      if (!requireLogin()) return;
+      document.getElementById("fundAddTypeHidden").value = type;
+      document.getElementById("fundAddTitle").textContent =
+        type === "savings" ? "সেভিংসে টাকা যোগ করুন" : "দানে টাকা যোগ করুন";
+      document.getElementById("fundAddAmountInput").value = "";
+      document.getElementById("fundAddNoteInput").value = "";
+      document.getElementById("fundAddModal").classList.add("open");
     };
 
     function populateSettingsForm() {
+      syncUserNameHeader();
       document.getElementById("currencySelect").value = `${profile.currencyCode}|${profile.currencySymbol}`;
       document.getElementById("defaultSalaryInput").value = profile.defaultSalary ?? "";
       document.getElementById("salaryDayInput").value = profile.salaryDay ?? "";
@@ -1198,13 +1434,15 @@
 
     document.getElementById("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!requireLogin()) return;
       const [code, symbol] = document.getElementById("currencySelect").value.split("|");
       const defSal = document.getElementById("defaultSalaryInput").value;
       const salDay = document.getElementById("salaryDayInput").value;
+      const nameVal = (document.getElementById("profileNameInput").value || profile.userName || "").trim();
 
       const updated = {
         onboarded: true,
+        ...(nameVal ? { userName: nameVal } : {}),
         currencyCode: code,
         currencySymbol: symbol,
         defaultSalary: defSal === "" ? null : Number(defSal),
@@ -1216,6 +1454,9 @@
         charityValue: Number(document.getElementById("charityValue").value || 0)
       };
 
+      if (nameVal) {
+        try { await updateProfile(currentUser, { displayName: nameVal }); } catch (_) {}
+      }
       await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), updated);
       showToast("সেটিংস সংরক্ষিত হয়েছে");
       switchNav("home");
@@ -1248,14 +1489,14 @@
       const { sav, chr, spendable } = computeSalarySplit(amt);
       document.getElementById("salarySplitPreview").innerHTML = `
         <div><strong>মূল ব্যালেন্সে যোগ হবে:</strong> ${fmt(spendable)}</div>
-        <div><strong>${profile.savingsGoalName || "সেভিংস"} ফান্ডে জমা হবে:</strong> ${fmt(sav)}</div>
-        <div><strong>দান ফান্ডে জমা হবে:</strong> ${fmt(chr)}</div>
+        <div><strong>${profile.savingsGoalName || "সেভিংস"} জমা হবে:</strong> ${fmt(sav)}</div>
+        <div><strong>দান জমা হবে:</strong> ${fmt(chr)}</div>
       `;
     };
 
     document.getElementById("salaryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!requireLogin()) return;
       const amt = Number(document.getElementById("salaryAmountInput").value);
       const date = document.getElementById("salaryDateInput").value;
       const note = document.getElementById("salaryNoteInput").value.trim() || "সেলারি / আয়";
@@ -1281,7 +1522,7 @@
       });
 
       closeModal("salaryModal");
-      showToast("সেলারি যোগ ও ফান্ডে ভাগ হয়ে গেছে");
+      showToast("সেলারি যোগ ও ভাগ হয়ে গেছে");
     });
 
     function populatePersonDropdowns() {
@@ -1294,8 +1535,9 @@
 
     document.getElementById("personForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!requireLogin()) return;
       const name = document.getElementById("personNameInput").value.trim();
+      const phone = document.getElementById("personPhoneInput").value.trim();
       const rel = document.getElementById("initialDebtRelation").value;
       const initAmt = Number(document.getElementById("initialDebtAmount").value || 0);
 
@@ -1305,10 +1547,12 @@
 
       await addDoc(collection(db, "users", currentUser.uid, "people"), {
         name,
+        phone,
         netBalance
       });
 
       document.getElementById("personNameInput").value = "";
+      document.getElementById("personPhoneInput").value = "";
       document.getElementById("initialDebtAmount").value = "0";
       closeModal("personModal");
       showToast("ব্যক্তি যুক্ত হয়েছে");
@@ -1340,14 +1584,14 @@
       const nextNet = Number(person.netBalance || 0) + amt;
       box.style.display = "block";
       box.innerHTML = `
-        <div><strong>বর্তমান হিসাব:</strong> ${person.netBalance < 0 ? `আপনি ${fmt(Math.abs(person.netBalance))} দেনা ছিলেন` : person.netBalance > 0 ? `আপনি ${fmt(person.netBalance)} পেতেন` : "০"}</div>
-        <div><strong>নতুন হিসাব:</strong> ${nextNet > 0 ? `এখন আপনি ${person.name}-এর কাছে ${fmt(nextNet)} পাবেন` : nextNet < 0 ? `এখনও আপনি ${person.name}-কে ${fmt(Math.abs(nextNet))} দেবেন` : "হিসাব সমান হয়ে গেছে (০)"}</div>
+        <div><strong>বর্তমান হিসাব:</strong> ${person.netBalance < 0 ? `আপনি ${fmt(Math.abs(person.netBalance))} দেনা ছিলেন` : person.netBalance > 0 ? `আপনি ${fmt(person.netBalance)} পেতেন` : "0"}</div>
+        <div><strong>নতুন হিসাব:</strong> ${nextNet > 0 ? `এখন আপনি ${person.name}-এর কাছে ${fmt(nextNet)} পাবেন` : nextNet < 0 ? `এখনও আপনি ${person.name}-কে ${fmt(Math.abs(nextNet))} দেবেন` : "হিসাব সমান (0)"}</div>
       `;
     };
 
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!requireLogin()) return;
 
       const action = document.getElementById("txActionType").value;
       const amt = Number(document.getElementById("txAmountInput").value);
@@ -1386,6 +1630,8 @@
           title: action === "repay" ? `ঋণ পরিশোধ - ${person.name}` : `ঋণ প্রদান - ${person.name}`,
           category: action === "repay" ? "ঋণ পরিশোধ" : "ঋণ প্রদান",
           personName: person.name,
+          personId,
+          personBalanceImpact: 1,
           amount: amt,
           note,
           impactOnMain: -amt,
@@ -1399,7 +1645,7 @@
 
     document.getElementById("borrowForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!requireLogin()) return;
       const personId = document.getElementById("borrowPersonSelect").value;
       const person = people.find((p) => p.id === personId);
       if (!person) {
@@ -1421,6 +1667,8 @@
         title: `ঋণ গ্রহণ - ${person.name}`,
         category: "ঋণ গ্রহণ",
         personName: person.name,
+        personId,
+        personBalanceImpact: -1,
         amount: amt,
         note,
         impactOnMain: amt,
@@ -1431,56 +1679,165 @@
       showToast(navigator.onLine ? "ঋণ গ্রহণ ও ব্যালেন্সে যোগ হয়েছে" : "অফলাইনে সেভ হয়েছে · অনলাইন হলে সিঙ্ক হবে");
     });
 
-    document.getElementById("fundUseForm").addEventListener("submit", async (e) => {
+    document.getElementById("fundAddForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      const type = document.getElementById("fundTypeHidden").value;
-      const mode = document.getElementById("fundActionSelect").value;
-      const amt = Number(document.getElementById("fundAmountInput").value);
-      const note = document.getElementById("fundNoteInput").value.trim() || (type === "charity" ? "দান/সদকা" : "সেভিংস ব্যবহার");
+      if (!requireLogin()) return;
+      const type = document.getElementById("fundAddTypeHidden").value;
+      const source = document.getElementById("fundAddSourceSelect").value;
+      const amt = Number(document.getElementById("fundAddAmountInput").value);
+      const note = document.getElementById("fundAddNoteInput").value.trim() || (type === "charity" ? "দান যোগ" : "সেভিংস যোগ");
 
-      const currentFund = type === "savings" ? Number(profile.savingsBalance || 0) : Number(profile.charityBalance || 0);
-      if (amt > currentFund) {
-        showToast("ফান্ডে পর্যাপ্ত ব্যালেন্স নেই");
+      const currentMain = Number(profile.mainBalance || 0);
+      if (source === "from_main" && amt > currentMain) {
+        showToast("মূল ব্যালেন্সে পর্যাপ্ত টাকা নেই");
         return;
       }
 
-      const nextFund = currentFund - amt;
-      const nextMain = mode === "move_to_main" ? Number(profile.mainBalance || 0) + amt : Number(profile.mainBalance || 0);
+      const nextMain = source === "from_main" ? currentMain - amt : currentMain;
+      const nextSavings = type === "savings" ? Number(profile.savingsBalance || 0) + amt : Number(profile.savingsBalance || 0);
+      const nextCharity = type === "charity" ? Number(profile.charityBalance || 0) + amt : Number(profile.charityBalance || 0);
 
       await updateDoc(doc(db, "users", currentUser.uid, "meta", "profile"), {
-        savingsBalance: type === "savings" ? nextFund : Number(profile.savingsBalance || 0),
-        charityBalance: type === "charity" ? nextFund : Number(profile.charityBalance || 0),
-        mainBalance: nextMain
+        mainBalance: nextMain,
+        savingsBalance: nextSavings,
+        charityBalance: nextCharity
       });
 
       await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
-        type: "fund_spend",
+        type: "salary",
         title: note,
-        category: type === "charity" ? "দান ফান্ড" : "সেভিংস ফান্ড",
+        category: type === "charity" ? "দান" : "সেভিংস",
         amount: amt,
-        impactOnMain: mode === "move_to_main" ? amt : 0,
+        savingsAdded: type === "savings" ? amt : 0,
+        charityAdded: type === "charity" ? amt : 0,
+        impactOnMain: source === "from_main" ? -amt : 0,
         date: todayISO()
       });
 
-      closeModal("fundUseModal");
-      showToast(navigator.onLine ? "ফান্ড আপডেট হয়েছে" : "অফলাইনে সেভ হয়েছে · অনলাইন হলে সিঙ্ক হবে");
+      closeModal("fundAddModal");
+      showToast("যোগ হয়েছে");
+    });
+
+    function getLinkedPersonForTx(tx) {
+      if (tx.personId) return people.find((p) => p.id === tx.personId) || null;
+      if (!tx.personName) return null;
+      const matches = people.filter((p) => p.name === tx.personName);
+      return matches.length === 1 ? matches[0] : null;
+    }
+
+    function isPersonLinkedTx(tx) {
+      return tx.type === "borrow" || tx.type === "repayment" ||
+        (tx.type === "expense" && (tx.category === "ঋণ প্রদান" || tx.title?.startsWith("ঋণ প্রদান -")));
+    }
+
+    function txMainImpact(tx) {
+      if (Number.isFinite(Number(tx.impactOnMain))) return Number(tx.impactOnMain);
+      if (tx.type === "borrow") return Number(tx.amount || 0);
+      if (tx.type === "repayment" || (tx.type === "expense" && isPersonLinkedTx(tx))) return -Number(tx.amount || 0);
+      return 0;
+    }
+
+    function txPersonDirection(tx) {
+      if (Number(tx.personBalanceImpact) === 1 || Number(tx.personBalanceImpact) === -1) return Number(tx.personBalanceImpact);
+      return tx.type === "borrow" ? -1 : 1;
+    }
+
+    window.openEditPersonTx = (id) => {
+      const tx = transactions.find((item) => item.id === id);
+      if (!tx || !isPersonLinkedTx(tx)) return;
+      document.getElementById("editPersonTxId").value = tx.id;
+      document.getElementById("editPersonTxTitle").value = tx.title || tx.personName || "লেনদেন";
+      document.getElementById("editPersonTxAmount").value = Number(tx.amount || 0);
+      document.getElementById("editPersonTxDate").value = tx.date || todayISO();
+      document.getElementById("editPersonTxNote").value = tx.note || "";
+      openModal("editPersonTxModal");
+    };
+
+    document.getElementById("editPersonTxForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireLogin()) return;
+      const id = document.getElementById("editPersonTxId").value;
+      const tx = transactions.find((item) => item.id === id);
+      if (!tx || !isPersonLinkedTx(tx)) return;
+      const nextAmount = Number(document.getElementById("editPersonTxAmount").value);
+      const date = document.getElementById("editPersonTxDate").value;
+      const note = document.getElementById("editPersonTxNote").value.trim();
+      if (!(nextAmount > 0) || !date) {
+        showToast("সঠিক পরিমাণ ও তারিখ দিন");
+        return;
+      }
+
+      const person = getLinkedPersonForTx(tx);
+      if (!person) {
+        showToast("এই লেনদেনের ব্যক্তিকে খুঁজে পাওয়া যায়নি; হিসাব পরিবর্তন করা হয়নি");
+        return;
+      }
+      const oldAmount = Number(tx.amount || 0);
+      const delta = nextAmount - oldAmount;
+      const mainDelta = (tx.type === "borrow" ? 1 : -1) * delta;
+      const personDelta = txPersonDirection(tx) * delta;
+      const batch = writeBatch(db);
+      batch.update(doc(db, "users", currentUser.uid, "meta", "profile"), { mainBalance: increment(mainDelta) });
+      batch.update(doc(db, "users", currentUser.uid, "people", person.id), { netBalance: increment(personDelta) });
+      batch.update(doc(db, "users", currentUser.uid, "transactions", id), {
+        amount: nextAmount,
+        date,
+        note,
+        personId: person.id,
+        personBalanceImpact: txPersonDirection(tx),
+        impactOnMain: txMainImpact(tx) + mainDelta
+      });
+      await batch.commit();
+      closeModal("editPersonTxModal");
+      showToast("লেনদেন এডিট হয়েছে; সব ব্যালেন্স সংশোধন করা হয়েছে");
     });
 
     window.deleteTx = async (id) => {
-      if (!currentUser) return;
+      if (!requireLogin()) return;
+      const tx = transactions.find((item) => item.id === id);
+      if (!tx) return;
+      if (isPersonLinkedTx(tx)) {
+        const person = getLinkedPersonForTx(tx);
+        if (!person) {
+          showToast("ব্যক্তির রেকর্ড পাওয়া যায়নি; নিরাপত্তার জন্য এন্ট্রি মুছিনি");
+          return;
+        }
+        if (!confirm("এই লেনদেন মুছে ফেললে মূল ব্যালেন্স ও ব্যক্তির দেনা-পাওনা আগের অবস্থায় ফিরে যাবে। মুছবেন?")) return;
+        const amount = Number(tx.amount || 0);
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", currentUser.uid, "meta", "profile"), { mainBalance: increment(-txMainImpact(tx)) });
+        batch.update(doc(db, "users", currentUser.uid, "people", person.id), { netBalance: increment(-txPersonDirection(tx) * amount) });
+        batch.delete(doc(db, "users", currentUser.uid, "transactions", id));
+        await batch.commit();
+        showToast("লেনদেন মুছে ব্যালেন্স ও দেনা-পাওনা ঠিক করা হয়েছে");
+        return;
+      }
+      if (!confirm("এই হিসাবের এন্ট্রি মুছে ফেলবেন?")) return;
       await deleteDoc(doc(db, "users", currentUser.uid, "transactions", id));
       showToast("এন্ট্রি মুছে ফেলা হয়েছে");
     };
 
+    window.deletePerson = async (id) => {
+      if (!requireLogin()) return;
+      const person = people.find((p) => p.id === id);
+      if (!person) return;
+      if (Math.abs(Number(person.netBalance || 0)) > 0.000001) {
+        showToast("এই ব্যক্তির দেনা-পাওনা বাকি আছে; হিসাব ক্লিয়ার হলে ডিলিট করতে পারবেন");
+        return;
+      }
+      if (!confirm(`${person.name} নামটি তালিকা থেকে মুছে ফেলবেন? পুরোনো লেনদেনের হিস্টোরি থাকবে।`)) return;
+      await deleteDoc(doc(db, "users", currentUser.uid, "people", id));
+      showToast("ব্যক্তির নাম তালিকা থেকে মুছে ফেলা হয়েছে; পুরোনো হিস্টোরি অক্ষত আছে");
+    };
+
     function renderAll() {
-      document.getElementById("onboardingBanner").style.display = profile.onboarded ? "none" : "block";
+      document.getElementById("onboardingBanner").style.display = (currentUser && !profile.onboarded) ? "block" : "none";
       document.getElementById("mainBalanceText").textContent = fmt(profile.mainBalance);
       document.getElementById("savingsBalanceText").textContent = fmt(profile.savingsBalance);
       document.getElementById("charityBalanceText").textContent = fmt(profile.charityBalance);
 
       document.getElementById("salaryInfoText").textContent = profile.defaultSalary
-        ? `${fmt(profile.defaultSalary)}${profile.salaryDay ? ` (${profile.salaryDay} তারিখ)` : ""}`
+        ? `${fmt(profile.defaultSalary)}`
         : "সেট করা হয়নি";
 
       let owedByMe = 0;
@@ -1516,9 +1873,10 @@
             <p class="item-title">${tx.title} <span class="badge ${badgeClass}">${tx.category || tx.type}</span></p>
             <p class="item-sub">${tx.date}${tx.note ? ` • ${tx.note}` : ""}${tx.savingsAdded ? ` • সেভিংস +${fmt(tx.savingsAdded)}` : ""}${tx.charityAdded ? ` • দান +${fmt(tx.charityAdded)}` : ""}</p>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             <span class="amount-pill ${isPositive ? "text-success" : tx.type === "fund_spend" ? "text-accent" : "text-danger"}">${sign}${fmt(tx.amount)}</span>
-            ${allowDelete ? `<button type="button" class="icon-btn" style="padding:4px 8px;" onclick="deleteTx('${tx.id}')">🗑</button>` : ""}
+            ${allowDelete && isPersonLinkedTx(tx) ? `<button type="button" class="icon-btn" style="padding:4px 7px;" onclick="openEditPersonTx('${tx.id}')" aria-label="এডিট">✎</button>` : ""}
+            ${allowDelete ? `<button type="button" class="icon-btn" style="padding:4px 7px;" onclick="deleteTx('${tx.id}')" aria-label="ডিলিট">🗑</button>` : ""}
           </div>
         </div>
       `;
@@ -1527,7 +1885,7 @@
     function renderRecentTx() {
       const box = document.getElementById("recentTxList");
       if (!transactions.length) {
-        box.innerHTML = `<div class="empty-state">এখনো কোনো লেনদেন যুক্ত করা হয়নি। ওপরে সেলারি বা খরচ যোগ করে শুরু করুন।</div>`;
+        box.innerHTML = `<div class="empty-state">এখনো কোনো লেনদেন যুক্ত করা হয়নি।</div>`;
         return;
       }
       box.innerHTML = transactions.slice(0, 5).map((t) => renderTxRow(t, false)).join("");
@@ -1577,7 +1935,7 @@
     function renderPeople() {
       const box = document.getElementById("peopleList");
       if (!people.length) {
-        box.innerHTML = `<div class="empty-state">কোনো ব্যক্তি যুক্ত করা হয়নি। "+ ব্যক্তি যোগ" চেপে যাদের সাথে দেনা-পাওনা আছে তাদের যুক্ত করুন।</div>`;
+        box.innerHTML = `<div class="empty-state">কোনো ব্যক্তি যুক্ত করা হয়নি। "+ ব্যক্তি যোগ" চাপুন।</div>`;
         return;
       }
       box.innerHTML = people
@@ -1586,80 +1944,174 @@
           let statusText = "হিসাব সমান (0)";
           let colorClass = "";
           if (nb < 0) {
-            statusText = `আপনি দেবেন (ঋণ নিয়েছেন): ${fmt(Math.abs(nb))}`;
+            statusText = `আপনি দেবেন: ${fmt(Math.abs(nb))}`;
             colorClass = "text-danger";
           } else if (nb > 0) {
-            statusText = `আপনি পাবেন (ঋণ দিয়েছেন): ${fmt(nb)}`;
+            statusText = `আপনি পাবেন: ${fmt(nb)}`;
             colorClass = "text-success";
           }
           return `
             <div class="list-item">
-              <div>
+              <div style="min-width:0;">
                 <p class="item-title">${p.name}</p>
+                ${p.phone ? `<p class="item-sub">☎ ${p.phone}</p>` : ""}
                 <p class="item-sub ${colorClass}">${statusText}</p>
               </div>
-              <span class="amount-pill ${colorClass}">${fmt(Math.abs(nb))}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span class="amount-pill ${colorClass}">${fmt(Math.abs(nb))}</span>
+                ${Math.abs(nb) <= 0.000001 ? `<button type="button" class="icon-btn" style="padding:4px 7px;" onclick="deletePerson('${p.id}')" aria-label="ব্যক্তি ডিলিট">🗑</button>` : ""}
+              </div>
             </div>
           `;
         })
         .join("");
     }
   </script>
+
   <script>
-    // Lightweight Bengali/English interface switch. Language choice is kept on this device.
     const UI_TRANSLATIONS = {
-      "সেলারি, খরচ, সেভিংস ও দেনা-পাওনার হিসাব":"Salary, expenses, savings and debt tracker",
-      "লগইন":"Login", "নতুন অ্যাকাউন্ট":"Create account", "ইমেইল ঠিকানা":"Email address",
-      "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)":"Password (at least 6 characters)", "লগইন করুন":"Log in",
-      "অ্যাকাউন্ট":"Account", "লগআউট":"Log out", "স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন":"Welcome! Set up your profile and currency",
-      "প্রথম সেটআপ সম্পূর্ণ করুন":"Complete setup", "বর্তমান মূল ব্যালেন্স (খরচ ও দেনা-পাওনার জন্য)":"Current main balance (for expenses and debts)",
-      "মাসিক সেলারি":"Monthly salary", "সেট করা হয়নি":"Not set", "আপনি দেনা (ঋণ নিয়েছেন)":"You owe (borrowed)",
-      "আপনি পাবেন (ঋণ দিয়েছেন)":"You are owed (lent)", "মোট সেভিংস ফান্ড":"Total savings fund", "ব্যবহার":"Use",
-      "মোট দান ফান্ড":"Total charity fund", "দান করুন":"Donate", "সেলারি / আয়":"Salary / Income", "মোট খরচ":"Total expenses", "লেনদেন হিস্টোরি":"Transaction history", "সময় অনুযায়ী দেখুন":"View by period", "মাসিক":"Monthly", "বার্ষিক":"Yearly", "নিজের তারিখ নির্বাচন":"Custom date range", "সব হিসাব":"All records", "শুরুর তারিখ":"Start date", "শেষ তারিখ":"End date", "নির্বাচিত সময়ের সারাংশ":"Selected period summary", "মোট আয়":"Total income", "ঋণ গ্রহণ":"Borrowed", "লেনদেন সংখ্যা":"Transactions", "কোন হিসাবটি যোগ করবেন?":"What would you like to add?", "যোগ করুন":"Add",
-      "খরচ / ঋণ হিসাব":"Expenses / Debt", "ঋণ নেওয়া":"Borrow money", "সাম্প্রতিক লেনদেন":"Recent transactions",
-      "সব দেখুন":"View all", "মাসিক লেনদেন হিস্টোরি":"Monthly transaction history", "মাস নির্বাচন":"Select month",
-      "ধরন ফিল্টার":"Filter by type", "সব লেনদেন":"All transactions", "খরচ ও ঋণ প্রদান":"Expenses and lending",
-      "ঋণ পরিশোধ":"Debt repayment", "সেলারি ও অ্যালোকেশন":"Salary and allocation", "ঋণ গ্রহণ":"Borrowing",
-      "সেভিংস/দান থেকে খরচ":"Spend from savings/charity", "দেনা-পাওনা ও ব্যক্তি তালিকা":"Debts and people",
-      "নেট ব্যালেন্স অটো আপডেট হয়":"Net balance updates automatically", "+ ব্যক্তি যোগ":"+ Add person",
-      "কারেন্সি ও সেলারি সেটিংস":"Currency and salary settings", "দেশ ও কারেন্সি":"Country and currency",
-      "সৌদি আরব — রিয়াল (SAR ﷼)":"Saudi Arabia — Riyal (SAR ﷼)", "বাংলাদেশ — টাকা (BDT ৳)":"Bangladesh — Taka (BDT ৳)",
-      "সংযুক্ত আরব আমিরাত — দিরহাম (AED د.إ)":"United Arab Emirates — Dirham (AED)", "কাতার — রিয়াল (QAR ر.ق)":"Qatar — Riyal (QAR)",
-      "কুয়েত — দিনার (KWD د.ك)":"Kuwait — Dinar (KWD)", "ওমান — রিয়াল (OMR ر.ع.)":"Oman — Riyal (OMR)",
-      "বাহরাইন — দিনার (BHD .د.ب)":"Bahrain — Dinar (BHD)", "ভারত — রুপি (INR ₹)":"India — Rupee (INR ₹)",
-      "মালয়েশিয়া — রিঙ্গিত (MYR RM)":"Malaysia — Ringgit (MYR RM)", "যুক্তরাষ্ট্র / গ্লোবাল (USD $)":"United States / Global (USD $)",
-      "যুক্তরাজ্য — পাউন্ড (GBP £)":"United Kingdom — Pound (GBP £)", "ইউরোপ — ইউরো (EUR €)":"Europe — Euro (EUR €)",
-      "আপনার সেলারি (ইচ্ছামতো)":"Your salary (optional)", "মাসের কোন তারিখে পান?":"Which day of the month do you receive it?",
-      "সেলারি থেকে অটো-আলাদা করার নিয়ম (Savings & Charity)":"Automatic salary allocation (Savings & Charity)",
-      "সেভিংস ধরন":"Savings type", "কোনো অটো সেভিংস নেই":"No automatic savings", "শতাংশ (%) প্রতি সেলারিতে":"Percentage (%) of each salary",
-      "নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে":"Fixed amount from each salary", "সেভিংস মান (% বা অ্যামাউন্ট)":"Savings value (% or amount)",
-      "সেভিংসের খাত/লক্ষ্য নাম (ঐচ্ছিক)":"Savings purpose/goal (optional)", "দান/সদকা ধরন":"Charity type",
-      "কোনো অটো দান নেই":"No automatic charity", "নির্দিষ্ট অ্যামাউন্ট প্রতি সেলারিতে":"Fixed amount from each salary",
-      "শতাংশ (%) প্রতি সেলারিতে":"Percentage (%) of each salary", "দান মান (অ্যামাউন্ট বা %)":"Charity value (amount or %)",
-      "সেটিংস সংরক্ষণ করুন":"Save settings", "হোম":"Home", "হিস্টোরি":"History", "ঋণ ও মানুষ":"Debts & People", "সেটিংস":"Settings",
-      "সেলারি বা আয় যোগ করুন":"Add salary or income", "টাকার পরিমাণ":"Amount", "তারিখ":"Date", "নোট / বিবরণ":"Note / Description",
-      "সেলারি যোগ ও অটো-স্প্লিট করুন":"Add salary and allocate automatically", "খরচ / ঋণ পরিশোধ / ঋণ প্রদান":"Expense / Repayment / Lending",
-      "লেনদেনের ধরন":"Transaction type", "সাধারণ খরচ (যেমন: বাড়ির খরচ, খাবার)":"Regular expense (e.g. household, food)",
-      "কারো ঋণ পরিশোধ (যার কাছ থেকে ঋণ নিয়েছিলেন)":"Repay a loan (to someone you borrowed from)",
-      "কাউকে ঋণ দেওয়া (স্মার্ট নেট-ব্যালেন্স হিসাব)":"Lend money (smart net balance)", "খাত / ক্যাটাগরি":"Category",
-      "ব্যক্তি নির্বাচন করুন":"Select person", "নোট / কেন খরচ বা দেওয়া হলো":"Note / Reason for expense or payment", "হিসাব আপডেট করুন":"Update records",
-      "কারো কাছ থেকে ঋণ নেওয়া":"Borrow from someone", "যার কাছ থেকে ঋণ নিচ্ছেন":"Person you are borrowing from",
-      "টাকার পরিমাণ (মূল ব্যালেন্সে যুক্ত হবে)":"Amount (will be added to main balance)", "নোট":"Note", "ঋণ গ্রহণ ও ব্যালেন্সে যোগ করুন":"Borrow and add to balance",
-      "নতুন ব্যক্তি ও পূর্বের দেনা-পাওনা":"New person and opening balance", "ব্যক্তির নাম":"Person's name",
-      "পূর্বের কোনো দেনা-পাওনা থাকলে (ঐচ্ছিক)":"Previous balance, if any (optional)", "এখন কোনো বাকি নেই (0)":"No outstanding balance (0)",
-      "আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)":"I borrowed from them (I owe)", "সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)":"They borrowed from me (they owe me)",
-      "পূর্বের টাকার পরিমাণ":"Previous amount", "সংরক্ষণ করুন":"Save", "ফান্ড ব্যবহার":"Use fund", "কীভাবে ব্যবহার করতে চান?":"How would you like to use it?",
-      "সরাসরি খরচ/দান হিসেবে রেকর্ড (মূল ব্যালেন্স অপরিবর্তিত থাকবে)":"Record directly as expense/donation (main balance unchanged)",
-      "ফান্ড থেকে তুলে মূল ব্যালেন্সে আনুন":"Transfer from fund to main balance", "নিশ্চিত করুন":"Confirm",
-      "এখনো কোনো লেনদেন যুক্ত করা হয়নি। ওপরে সেলারি বা খরচ যোগ করে শুরু করুন।":"No transactions yet. Add salary or an expense above to get started.",
-      "এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।":"No transactions found for this filter.",
-      "কোনো ব্যক্তি যুক্ত করা হয়নি। \"+ ব্যক্তি যোগ\" চেপে যাদের সাথে দেনা-পাওনা আছে তাদের যুক্ত করুন।":"No people added. Tap \"+ Add person\" to add people you owe or who owe you.",
-      "আগে \"+ ব্যক্তি যোগ\" থেকে নাম যুক্ত করুন":"Add a person first using \"+ Add person\"",
-      "বর্তমান হিসাব:":"Current balance:", "নতুন হিসাব:":"New balance:", "এখনো কোনো লেনদেন যুক্ত করা হয়নি।":"No transactions have been added yet.",
-      "✕":"✕"
+      "ব্যবহারকারী": "User",
+      "অ্যাকাউন্ট": "Account",
+      "লগইন": "Login",
+      "নতুন অ্যাকাউন্ট": "Create account",
+      "আপনার নাম": "Your name",
+      "আপনার নাম লিখুন": "Enter your name",
+      "আপনার নাম লিখুন বা এডিট করুন": "Enter or edit your name",
+      "আপনার নাম (ইমেইলের ওপরে দেখাবে)": "Your name (shown above email)",
+      "ব্যক্তিগত প্রোফাইল": "Personal profile",
+      "নাম সেভ": "Save name",
+      "ইমেইল ঠিকানা": "Email address",
+      "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)",
+      "লগইন করুন": "Log in",
+      "লগআউট": "Log out",
+      "স্বাগতম! আপনার প্রোফাইল ও কারেন্সি সেট করুন": "Welcome! Set up your profile and currency",
+      "আপনার দেশ/কারেন্সি, মাসিক সেলারি ও সেভিংস/দান নিয়ম ঠিক করে শুরু করুন।": "Set your currency, monthly salary, and savings/charity rules to start.",
+      "প্রথম সেটআপ সম্পূর্ণ করুন": "Complete setup",
+      "বর্তমান মূল ব্যালেন্স": "Current main balance",
+      "মাসিক সেলারি": "Monthly salary",
+      "সেট করা হয়নি": "Not set",
+      "আপনি দেনা": "You owe",
+      "আপনি পাবেন": "You are owed",
+      "মোট খরচ": "Total expenses",
+      "মোট দান": "Total charity",
+      "মোট সেভিংস": "Total savings",
+      "সাম্প্রতিক লেনদেন": "Recent transactions",
+      "সব দেখুন": "View all",
+      "লেনদেন হিস্টোরি": "Transaction history",
+      "সময় অনুযায়ী দেখুন": "View by period",
+      "মাসিক": "Monthly",
+      "বার্ষিক": "Yearly",
+      "নিজের তারিখ নির্বাচন": "Custom date range",
+      "সব হিসাব": "All records",
+      "মাস নির্বাচন": "Select month",
+      "বছর নির্বাচন": "Select year",
+      "শুরুর তারিখ": "Start date",
+      "শেষ তারিখ": "End date",
+      "ধরন ফিল্টার": "Filter by type",
+      "সব লেনদেন": "All transactions",
+      "খরচ ও ঋণ প্রদান": "Expenses and lending",
+      "ঋণ পরিশোধ": "Debt repayment",
+      "সেলারি ও অ্যালোকেশন": "Salary and allocation",
+      "ঋণ গ্রহণ": "Borrowing",
+      "সেভিংস/দান থেকে খরচ": "Spend from savings/charity",
+      "নির্বাচিত সময়ের সারাংশ": "Selected period summary",
+      "মোট আয়": "Total income",
+      "লেনদেন সংখ্যা": "Transactions",
+      "দেনা-পাওনা ও ব্যক্তি তালিকা": "Debts and people",
+      "নেট ব্যালেন্স অটো আপডেট হয়": "Net balance updates automatically",
+      "+ ব্যক্তি যোগ": "+ Add person",
+      "কারেন্সি ও সেলারি সেটিংস": "Currency and salary settings",
+      "দেশ ও কারেন্সি": "Country and currency",
+      "সৌদি আরব — রিয়াল (SAR ﷼)": "Saudi Arabia — Riyal (SAR ﷼)",
+      "বাংলাদেশ — টাকা (BDT ৳)": "Bangladesh — Taka (BDT ৳)",
+      "সংযুক্ত আরব আমিরাত — দিরহাম (AED د.إ)": "United Arab Emirates — Dirham (AED)",
+      "কাতার — রিয়াল (QAR ر.ق)": "Qatar — Riyal (QAR)",
+      "কুয়েত — দিনার (KWD د.ك)": "Kuwait — Dinar (KWD)",
+      "ওমান — রিয়াল (OMR ر.ع.)": "Oman — Riyal (OMR)",
+      "বাহরাইন — দিনার (BHD .د.ب)": "Bahrain — Dinar (BHD)",
+      "ভারত — রুপি (INR ₹)": "India — Rupee (INR ₹)",
+      "মালয়েশিয়া — রিঙ্গিত (MYR RM)": "Malaysia — Ringgit (MYR RM)",
+      "যুক্তরাষ্ট্র / গ্লোবাল (USD $)": "United States / Global (USD $)",
+      "যুক্তরাজ্য — পাউন্ড (GBP £)": "United Kingdom — Pound (GBP £)",
+      "ইউরোপ — ইউরো (EUR €)": "Europe — Euro (EUR €)",
+      "আপনার সেলারি": "Your salary",
+      "যেমন: 1800 বা 50000": "e.g. 1800 or 50000",
+      "মাসের কোন তারিখ": "Day of month",
+      "যেমন: 15 বা 1": "e.g. 15 or 1",
+      "সেলারি অটো-অ্যালোকেশন": "Automatic salary allocation",
+      "সেলারি এড করার সাথে সাথে এই নিয়ম অনুযায়ী টাকা সেভিংস ও দানে জমা হবে।": "Salary will automatically split into savings and charity based on these rules.",
+      "সেভিংস ধরন": "Savings type",
+      "কোনো অটো সেভিংস নেই": "No automatic savings",
+      "শতাংশ (%) প্রতি সেলারিতে": "Percentage (%) of each salary",
+      "নির্দিষ্ট পরিমাণ প্রতি সেলারিতে": "Fixed amount from each salary",
+      "সেভিংস মান": "Savings value",
+      "যেমন: 20 বা 200": "e.g. 20 or 200",
+      "সেভিংসের লক্ষ্য নাম": "Savings goal name",
+      "যেমন: জরুরি সঞ্চয়": "e.g. Emergency fund",
+      "দান ধরন": "Charity type",
+      "কোনো অটো দান নেই": "No automatic charity",
+      "নির্দিষ্ট পরিমাণ প্রতি সেলারিতে": "Fixed amount from each salary",
+      "শতাংশ (%) প্রতি সেলারিতে": "Percentage (%) of each salary",
+      "দান মান": "Charity value",
+      "যেমন: 100 বা 2.5": "e.g. 100 or 2.5",
+      "সেটিংস সংরক্ষণ করুন": "Save settings",
+      "হোম": "Home",
+      "হিস্টোরি": "History",
+      "যোগ করুন": "Add",
+      "মানুষ": "People",
+      "সেটিংস": "Settings",
+      "কোন হিসাবটি যোগ করবেন?": "What would you like to add?",
+      "সেলারি / আয়": "Salary / Income",
+      "খরচ / ঋণ হিসাব": "Expenses / Debt",
+      "ঋণ নেওয়া": "Borrow money",
+      "সেলারি বা আয় যোগ করুন": "Add salary or income",
+      "টাকার পরিমাণ": "Amount",
+      "তারিখ": "Date",
+      "নোট / বিবরণ": "Note / Description",
+      "যেমন: মাসিক সেলারি": "e.g. Monthly salary",
+      "সেলারি যোগ ও অটো-স্প্লিট করুন": "Add salary and split",
+      "খরচ / ঋণ পরিশোধ / ঋণ প্রদান": "Expense / Repay / Lend",
+      "লেনদেনের ধরন": "Transaction type",
+      "সাধারণ খরচ": "Regular expense",
+      "কারো ঋণ পরিশোধ": "Repay debt",
+      "কাউকে ঋণ দেওয়া": "Lend money",
+      "খাত / ক্যাটাগরি": "Category",
+      "যেমন: বাড়ির খরচ, রুম ভাড়া": "e.g. Household, rent",
+      "ব্যক্তি নির্বাচন করুন": "Select person",
+      "বিস্তারিত লিখুন": "Enter details",
+      "হিসাব আপডেট করুন": "Update records",
+      "কারো কাছ থেকে ঋণ নেওয়া": "Borrow money",
+      "যার কাছ থেকে ঋণ নিচ্ছেন": "Person you are borrowing from",
+      "নোট": "Note",
+      "যেমন: জরুরি প্রয়োজনে ঋণ": "e.g. Emergency loan",
+      "ঋণ গ্রহণ ও ব্যালেন্সে যোগ করুন": "Borrow and add to balance",
+      "নতুন ব্যক্তি ও দেনা-পাওনা": "New person and balance",
+      "ব্যক্তির নাম": "Person's name",
+      "যেমন: করিম / রহিম": "e.g. Karim / Rahim",
+      "পূর্বের দেনা-পাওনা থাকলে": "Previous balance, if any",
+      "এখন কোনো বাকি নেই (0)": "No balance (0)",
+      "আমি তার কাছ থেকে ঋণ নিয়েছি (আমি দেব)": "I borrowed from them (I owe)",
+      "সে আমার কাছ থেকে ঋণ নিয়েছে (আমি পাব)": "They borrowed from me (they owe me)",
+      "পূর্বের টাকার পরিমাণ": "Previous amount",
+      "সংরক্ষণ করুন": "Save",
+      "টাকা যোগ করুন": "Add money",
+      "সেভিংসে টাকা যোগ করুন": "Add to savings",
+      "দানে টাকা যোগ করুন": "Add to charity",
+      "টাকার উৎস": "Source",
+      "মূল ব্যালেন্স থেকে স্থানান্তর": "Transfer from main balance",
+      "সরাসরি যুক্ত করুন (মূল ব্যালেন্স অপরিবর্তিত)": "Add directly (main balance unchanged)",
+      "যেমন: অতিরিক্ত সঞ্চয় বা দান": "e.g. Extra savings or charity",
+      "এখনো কোনো লেনদেন যুক্ত করা হয়নি।": "No transactions yet.",
+      "এই সময়সীমায় কোনো লেনদেন পাওয়া যায়নি।": "No transactions found for this period.",
+      "কোনো ব্যক্তি যুক্ত করা হয়নি। \"+ ব্যক্তি যোগ\" চাপুন।": "No people added. Tap \"+ Add person\".",
+      "আগে \"+ ব্যক্তি যোগ\" থেকে নাম যুক্ত করুন": "Add a person first using \"+ Add person\"",
+      "বর্তমান হিসাব:": "Current balance:",
+      "নতুন হিসাব:": "New balance:",
+      "✕": "✕"
     };
-    const UI_BN = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([bn,en]) => [en,bn]));
+    const UI_BN = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([bn, en]) => [en, bn]));
     let appLanguage = localStorage.getItem('amarHisabLanguage') || 'bn';
+
     function translateTextNode(node) {
       if (!node || node.nodeType !== Node.TEXT_NODE) return;
       const raw = node.nodeValue, trimmed = raw.trim();
@@ -1667,11 +2119,12 @@
       const dict = appLanguage === 'en' ? UI_TRANSLATIONS : UI_BN;
       if (dict[trimmed]) node.nodeValue = raw.replace(trimmed, dict[trimmed]);
     }
+
     function applyAppLanguage() {
       document.documentElement.lang = appLanguage;
       document.querySelectorAll('body *').forEach(el => {
         el.childNodes.forEach(translateTextNode);
-        ['placeholder','title','aria-label'].forEach(attr => {
+        ['placeholder', 'title', 'aria-label'].forEach(attr => {
           const value = el.getAttribute && el.getAttribute(attr);
           const dict = appLanguage === 'en' ? UI_TRANSLATIONS : UI_BN;
           if (value && dict[value]) el.setAttribute(attr, dict[value]);
@@ -1680,6 +2133,7 @@
       document.querySelectorAll('.lang-toggle').forEach(btn => btn.textContent = appLanguage === 'bn' ? 'EN' : 'বাংলা');
       document.title = appLanguage === 'bn' ? 'Amar Hisab — স্মার্ট সেলারি, খরচ ও ঋণ ট্র্যাকার' : 'Amar Hisab — Smart Salary, Expense & Debt Tracker';
     }
+
     function toggleAppLanguage() {
       appLanguage = appLanguage === 'bn' ? 'en' : 'bn';
       localStorage.setItem('amarHisabLanguage', appLanguage);
@@ -1687,6 +2141,7 @@
     }
     window.toggleAppLanguage = toggleAppLanguage;
     applyAppLanguage();
+
     const languageObserver = new MutationObserver(records => {
       records.forEach(record => {
         record.addedNodes.forEach(node => {
@@ -1796,10 +2251,25 @@
   </script>
 
   <script>
-    // Service worker caches the app shell for repeat visits and installed use.
+    // Home is the public landing page. Firebase auth restoration happens in the background.
+    document.getElementById('authScreen').hidden = true;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'block';
+
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker registration failed:', err));
+      let reloadedForWorkerUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloadedForWorkerUpdate) return;
+        reloadedForWorkerUpdate = true;
+        location.reload();
+      });
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+          registration.update().catch((err) => console.warn('Service worker update check failed:', err));
+        } catch (err) {
+          console.warn('Service worker registration failed:', err);
+        }
       });
     }
   </script>
