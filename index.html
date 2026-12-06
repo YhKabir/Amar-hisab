@@ -965,7 +965,10 @@
 
         <div class="form-group" id="txPersonGroup" style="display:none;">
           <label id="txPersonLabel">ব্যক্তি নির্বাচন করুন</label>
-          <select id="txPersonSelect" onchange="updateLendPreview()"></select>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="txPersonSelect" onchange="updateLendPreview()" style="flex:1;min-width:0;"></select>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;min-width:42px;font-size:20px;" onclick="quickAddPerson('tx')" aria-label="নতুন ব্যক্তি যোগ">＋</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1000,7 +1003,10 @@
       <form id="borrowForm">
         <div class="form-group">
           <label>যার কাছ থেকে ঋণ নিচ্ছেন</label>
-          <select id="borrowPersonSelect" required></select>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="borrowPersonSelect" required style="flex:1;min-width:0;"></select>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;min-width:42px;font-size:20px;" onclick="quickAddPerson('borrow')" aria-label="নতুন ব্যক্তি যোগ">＋</button>
+          </div>
         </div>
         <div class="form-group">
           <label>টাকার পরিমাণ</label>
@@ -1049,6 +1055,18 @@
         </div>
         <button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSON LEDGER / VIEW -->
+  <div id="personViewModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="personViewTitle">ব্যক্তির লেনদেন</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('personViewModal')">✕</button>
+      </div>
+      <div id="personViewBalance" class="preview-box"></div>
+      <div id="personViewHistory"></div>
     </div>
   </div>
 
@@ -1622,10 +1640,28 @@
     function populatePersonDropdowns() {
       const opts = people.length
         ? people.map((p) => `<option value="${p.id}">${p.name} (${p.netBalance < 0 ? "দেনা: " + fmt(Math.abs(p.netBalance)) : p.netBalance > 0 ? "পাওনা: " + fmt(p.netBalance) : "সমান"})</option>`).join("")
-        : `<option value="">আগে "+ ব্যক্তি যোগ" থেকে নাম যুক্ত করুন</option>`;
+        : `<option value="">ব্যক্তি নির্বাচন করুন</option>`;
       document.getElementById("txPersonSelect").innerHTML = opts;
       document.getElementById("borrowPersonSelect").innerHTML = opts;
+      if (window.pendingQuickPersonId) {
+        if (window.pendingQuickPersonTarget === "tx") document.getElementById("txPersonSelect").value = window.pendingQuickPersonId;
+        if (window.pendingQuickPersonTarget === "borrow") document.getElementById("borrowPersonSelect").value = window.pendingQuickPersonId;
+        window.pendingQuickPersonId = null;
+        window.pendingQuickPersonTarget = null;
+        updateLendPreview();
+      }
     }
+
+    let quickAddTarget = null;
+    window.quickAddPerson = (target) => {
+      if (!requireLogin()) return;
+      quickAddTarget = target;
+      document.getElementById("personNameInput").value = "";
+      document.getElementById("personPhoneInput").value = "";
+      document.getElementById("initialDebtRelation").value = "none";
+      document.getElementById("initialDebtAmount").value = "0";
+      openModal("personModal");
+    };
 
     document.getElementById("personForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1639,12 +1675,23 @@
       if (rel === "owe_them") netBalance = -Math.abs(initAmt);
       if (rel === "they_owe") netBalance = Math.abs(initAmt);
 
-      await addDoc(collection(db, "users", currentUser.uid, "people"), {
-        name,
-        phone,
-        netBalance
-      });
+      const duplicate = people.find((p) => (p.name || "").trim().toLocaleLowerCase() === name.toLocaleLowerCase());
+      let newPersonId;
+      if (duplicate) {
+        newPersonId = duplicate.id;
+        if (phone && !duplicate.phone) await updateDoc(doc(db, "users", currentUser.uid, "people", duplicate.id), { phone });
+        showToast("এই নাম আগে থেকেই আছে; আগের ব্যক্তিকে নির্বাচন করা হয়েছে");
+      } else {
+        const newPersonRef = await addDoc(collection(db, "users", currentUser.uid, "people"), { name, phone, netBalance });
+        newPersonId = newPersonRef.id;
+      }
 
+      if (quickAddTarget) {
+        window.pendingQuickPersonId = newPersonId;
+        window.pendingQuickPersonTarget = quickAddTarget;
+        populatePersonDropdowns();
+      }
+      quickAddTarget = null;
       document.getElementById("personNameInput").value = "";
       document.getElementById("personPhoneInput").value = "";
       document.getElementById("initialDebtAmount").value = "0";
@@ -2171,6 +2218,24 @@
       }
     };
 
+    window.viewPerson = (id) => {
+      const person = people.find((p) => p.id === id);
+      if (!person) return;
+      const nb = Number(person.netBalance || 0);
+      document.getElementById("personViewTitle").textContent = `${person.name} — লেনদেনের ইতিহাস`;
+      document.getElementById("personViewBalance").innerHTML = `<strong>${nb > 0 ? "আপনি পাবেন" : nb < 0 ? "আপনি দেবেন" : "হিসাব সমান"}:</strong> ${fmt(Math.abs(nb))}${person.phone ? `<div class="item-sub">☎ ${person.phone}</div>` : ""}`;
+      const rows = transactions.filter((tx) => tx.personId === id || (!tx.personId && tx.personName === person.name && isPersonLinkedTx(tx)))
+        .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+      const history = document.getElementById("personViewHistory");
+      if (!rows.length) { history.innerHTML = `<div class="empty-state">এখনো কোনো লেনদেন নেই।</div>`; }
+      else history.innerHTML = rows.map(tx => {
+        const dir = txPersonDirection(tx);
+        const label = tx.type === "borrow" ? "ঋণ নিয়েছেন" : tx.category === "ঋণ পরিশোধ" ? "ঋণ পরিশোধ" : tx.category === "ঋণ প্রদান" ? "ঋণ দিয়েছেন" : tx.type === "person_adjustment" ? "ব্যালেন্স সংশোধন" : (tx.title || tx.category || "লেনদেন");
+        return `<div class="list-item" style="display:block;margin-top:8px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><div><p class="item-title">${label}</p><p class="item-sub">${tx.date || "তারিখ নেই"}${tx.note ? " · " + tx.note : ""}</p></div><button type="button" class="amount-pill" style="cursor:pointer;border:0;" onclick="openEditPersonTx('${tx.id}')" title="টাকার পরিমাণ এডিট করুন">${fmt(tx.amount)} ✎</button></div><p class="item-sub">${dir > 0 ? "আপনার পাওনা বেড়েছে" : "আপনার দেনা বেড়েছে"} · টাকার অঙ্কে চাপ দিয়ে এডিট করুন</p></div>`;
+      }).join("");
+      openModal("personViewModal");
+    };
+
     function renderPeople() {
       const box = document.getElementById("peopleList");
       if (!people.length) {
@@ -2198,7 +2263,7 @@
               </div>
               <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;flex-shrink:0;max-width:48%;">
                 <span class="amount-pill ${colorClass}">${fmt(Math.abs(nb))}</span>
-                <button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);" onclick="openAdjustPerson('${p.id}')">ব্যালেন্স ±</button>
+                <button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);" onclick="viewPerson('${p.id}')">ভিউ</button>
                 <button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);" onclick="openEditPerson('${p.id}')">নাম এডিট</button>
                 ${Math.abs(nb) <= 0.000001 ? `<button type="button" class="btn btn-sm" style="width:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--danger);" onclick="deletePerson('${p.id}')">ডিলিট</button>` : ""}
               </div>
